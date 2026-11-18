@@ -1,0 +1,44 @@
+cmake_minimum_required(VERSION 3.18) 
+
+project(LostAtC VERSION 1.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+add_executable(LostAtC
+    src/app.c
+)
+
+#Paths for Raylib
+set(RAYLIB_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/inc")
+set(RAYLIB_LIBRARY_DIR "${CMAKE_SOURCE_DIR}/lib")
+
+target_include_directories(LostAtC PRIVATE
+    ${RAYLIB_INCLUDE_DIR}
+)
+
+find_library(RAYLIB_LIBRARY
+    NAMES raylib
+    PATHS ${RAYLIB_LIBRARY_DIR}
+    NO_DEFAULT_PATH
+    REQUIRED
+)
+
+target_link_libraries(LostAtC PRIVATE
+    ${RAYLIB_LIBRARY}
+    opengl32
+    gdi32
+    winmm
+)
+
+file(GLOB RAYLIB_DLLS
+    "${RAYLIB_LIBRARY_DIR}/*.dll"
+)
+
+foreach(DLL ${RAYLIB_DLLS})
+    add_custom_command(TARGET LostAtC POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${DLL}"
+        "$<TARGET_FILE_DIR:LostAtC>"
+    )
+endforeach()
