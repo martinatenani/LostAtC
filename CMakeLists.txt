@@ -7,6 +7,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 add_executable(LostAtC
     src/app.c
+    src/render.c
 )
 
 #Paths for Raylib
@@ -15,6 +16,7 @@ set(RAYLIB_LIBRARY_DIR "${CMAKE_SOURCE_DIR}/lib")
 
 target_include_directories(LostAtC PRIVATE
     ${RAYLIB_INCLUDE_DIR}
+    "${RAYLIB_INCLUDE_DIR}/game"
 )
 
 find_library(RAYLIB_LIBRARY
