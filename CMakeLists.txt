@@ -8,6 +8,9 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 add_executable(LostAtC
     src/app.c
     src/render.c
+    src/entity.c
+    src/controls.c
+    src/const.c
 )
 
 #Paths for Raylib
