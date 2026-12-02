@@ -12,6 +12,7 @@ add_executable(LostAtC
     src/controls.c
     src/const.c
     src/enemy.c
+    src/bullet.c
     src/pool.c
 )
 

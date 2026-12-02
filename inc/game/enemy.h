@@ -12,6 +12,6 @@ typedef struct enemy{
 void enemy_spawn(Enemy* enemy, Vector2 position, float speed, float hp);
 void enemy_update(Enemy* enemy, float dt);
 void enemy_draw(const Enemy* enemy, Color color);
-bool check_out_of_bounds(Enemy* enemy);
+bool check_out_of_bounds_enemy(Enemy* enemy);
 
 #endif //ENEMY_H

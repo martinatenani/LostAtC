@@ -49,5 +49,4 @@ const void* pool_get_const(const StaticPool* pool, size_t index);
 /// @brief Clear a pool.
 /// @param pool the pool to destroy
 void pool_destroy(StaticPool* pool);
-
 #endif //POOL_H

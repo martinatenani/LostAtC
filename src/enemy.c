@@ -26,7 +26,7 @@ void enemy_draw(const Enemy* enemy, Color color){
     DrawRectangleRec(square, color);
 }
 
-bool check_out_of_bounds(Enemy* enemy){
+bool check_out_of_bounds_enemy(Enemy* enemy){
     if (!enemy) return true;
 
     float top_edge = enemy->base.position.y - enemy->base.size.y * 0.5f;
