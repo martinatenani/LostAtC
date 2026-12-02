@@ -5,6 +5,7 @@
 #include "render.h"
 #include "pool.h"
 #include "enemy.h"
+#include "player.h"
 #include "bullet.h"
 
 ///This contains the application
@@ -20,13 +21,8 @@ int main(int argc, char** argv){
     Renderer renderer = {0};
     renderer_init(&renderer, "assets\\1945_atlas.png");
 
-    Entity player;
-    entity_init(&player);
-    player.position = (Vector2){200.0f, 200.0f};
-    player.size = (Vector2){48.0f, 48.0f};
-    player.speed = 100.0f;
-    float fire_interval = 0.03f; //TODO: move this inside the player 
-    float fire_cd = 0.0f;
+    Player player;
+    player_spawn(&player, (Vector2){screenWidth*0.5, screenHeight*0.5}, 3);
 
     //Bullets
     StaticPool bullet_pool;
@@ -45,7 +41,8 @@ int main(int argc, char** argv){
     //Update --------------------------------------------------
         float dt = GetFrameTime();
         controls_poll(&controls);
-        entity_update(&player, &controls, dt);
+        
+        player_update(&player, &controls, dt);
 
         //spawn enemies on a timer
         spawn_timer += dt;
@@ -78,28 +75,15 @@ int main(int argc, char** argv){
             }
         }
 
-
-        //Spawn bullets when receiving input but add a cd
-        fire_cd -= dt;
-        if(fire_cd<0.0f){
-            fire_cd = 0.0f;
-        }
-
-        if(controls.shootPressed && fire_cd <= 0.0f){
+        //Shoot bullets
+        if(player_can_shoot(&player, &controls)){
             size_t bullet_index_pool = 0;
             Bullet* bullet = (Bullet*) pool_acquire(&bullet_pool, &bullet_index_pool);
             if(bullet!=NULL){
-                //player shoot position
-                Vector2 spawn_position={
-                    player.position.x,
-                    player.position.y - player.size.y * 0.5f-8.0f,
-                };
-                //set some random values for the bullet
                 float speed = 300.0f;
                 float dmg = 1.0f;
-
-                bullet_spawn(bullet, spawn_position, speed, dmg);
-                fire_cd = fire_interval;
+                bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg);
+                player_on_shoot(&player);
             }
         }
 
@@ -120,14 +104,7 @@ int main(int argc, char** argv){
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        //tmp draw a rectangle
-        Rectangle rect ={
-            player.position.x - player.size.x*0.5f,
-            player.position.y - player.size.y*0.5f,
-            player.size.x,
-            player.size.y
-        };
-        DrawRectangleRec(rect, RED);
+        player_draw(&player, RED);
 
         //Draw active enemies
         for (size_t i = 0; i < enemy_pool.capacity; ++i) {

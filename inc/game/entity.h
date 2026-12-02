@@ -14,13 +14,6 @@ typedef struct entity{
     Color tint; //to overlay a color on the sprite
 }Entity;
 
-/// @brief Clamp a float.
-/// @param value 
-/// @param min 
-/// @param max 
-/// @return 
-static float ClampFloat(float value, float min, float max);
-
 /// @brief Initialize an entity with default values.
 /// @param entity 
 void entity_init(Entity* entity);
