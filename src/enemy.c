@@ -28,7 +28,5 @@ void enemy_draw(const Enemy* enemy, Color color){
 
 bool check_out_of_bounds_enemy(Enemy* enemy){
     if (!enemy) return true;
-
-    float top_edge = enemy->base.position.y - enemy->base.size.y * 0.5f;
-    return top_edge > (float)screenHeight;
+    return(entity_out_bounds(&enemy->base, screenWidth, screenHeight, BOUNDS_BOTTOM));
 }

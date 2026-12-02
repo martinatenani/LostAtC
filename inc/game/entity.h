@@ -31,4 +31,15 @@ void entity_init(Entity* entity);
 /// @param dt Delta time
 void entity_update(Entity* entity, const Controls* controls, float dt);
 
+typedef enum{
+    BOUNDS_NONE     = 0,
+    BOUNDS_TOP      = 1 << 0,
+    BOUNDS_BOTTOM   = 1 << 1,
+    BOUNDS_LEFT     = 1 << 2,
+    BOUNDS_RIGHT    = 1 << 3,
+    BOUNDS_ALL = BOUNDS_TOP | BOUNDS_BOTTOM | BOUNDS_LEFT | BOUNDS_RIGHT,
+}BoundsMask;
+
+bool entity_out_bounds(const Entity* entity, int width, int height, unsigned int check_edges);
+
 #endif

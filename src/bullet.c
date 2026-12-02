@@ -28,6 +28,5 @@ void bullet_draw(const Bullet* bullet, Color color){
 
 bool check_out_of_bounds_bullet(Bullet* bullet){
    if (!bullet) return true;
-    float bottom_edge = bullet->base.position.y + bullet->base.size.y * 0.5f;
-    return bottom_edge < 0.0f;
+   return(entity_out_bounds(&bullet->base, screenWidth, screenHeight, BOUNDS_TOP));
 }

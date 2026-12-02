@@ -26,3 +26,18 @@ void entity_update(Entity* entity, const Controls* controls, float dt){
     entity->position.x = ClampFloat(entity->position.x, halfWidth, (float)screenWidth - halfWidth);    //entity->position.y = ClampFloat(entity->position.y, halfHeight, 600.0f - halfHeight);
     entity->position.y = ClampFloat(entity->position.y, halfHeight, (float)screenHeight - halfHeight);
 }
+
+
+bool entity_out_bounds(const Entity* entity, int width, int height, unsigned int check_edges){
+    if(!entity) return true;
+
+    float half_w = entity->size.x * 0.5f;
+    float half_h = entity->size.y * 0.5f;
+
+    if((check_edges & BOUNDS_TOP) && (entity->position.y + half_h) < 0.0f) return true;
+    if((check_edges & BOUNDS_BOTTOM) && (entity->position.y - half_h) > (float)height) return true;
+    if((check_edges & BOUNDS_LEFT) && (entity->position.x + half_w) < 0.0f) return true;
+    if((check_edges & BOUNDS_RIGHT) && (entity->position.x + half_w) > (float)width) return true;
+
+    return false;
+}
