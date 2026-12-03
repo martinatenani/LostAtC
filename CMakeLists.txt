@@ -15,6 +15,7 @@ add_executable(LostAtC
     src/bullet.c
     src/pool.c
     src/player.c
+    src/UI.c
 )
 
 #Paths for Raylib

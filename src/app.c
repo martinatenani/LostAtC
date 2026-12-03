@@ -7,6 +7,7 @@
 #include "enemy.h"
 #include "player.h"
 #include "bullet.h"
+#include "UI.h"
 
 ///This contains the application
 
@@ -31,6 +32,10 @@ int main(int argc, char** argv){
     //Enemies
     StaticPool enemy_pool;
     pool_init(&enemy_pool, POOL_MAX_SLOTS, sizeof(Enemy));
+
+    //UI
+    Hud hud;
+    ui_init(&hud, 16,20);
 
     //Timer
     float spawn_timer = 0.0f;
@@ -98,6 +103,9 @@ int main(int argc, char** argv){
                 pool_release(&bullet_pool, i);
             }
         }
+
+        //Update the UI stats
+        ui_update(&hud, player.score, player.lives);
     //---------------------------------------------------------
 
     //Draw -------------------------------------------------------
@@ -124,7 +132,8 @@ int main(int argc, char** argv){
     //this for printing the sprites
     //renderer_drawObject(&renderer, &player);
     
-    //DrawText("You are lost at sea.", 190, 200, 20, LIGHTGRAY);
+        //Draw the UI
+        ui_draw(&hud, screenWidth, screenHeight);
         EndDrawing();
     //-----------------------------------------------------------
     }//WindowShouldClose

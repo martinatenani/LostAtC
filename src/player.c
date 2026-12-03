@@ -10,6 +10,7 @@ void player_spawn(Player* player, Vector2 position, size_t lives){
     player->fire_interval = 0.03f; //TODO: move this inside the player 
     player->fire_cd = 0;
     player->lives = lives;
+    player->score = 0;
 }
 
 void player_update(Player* player, Controls* controls, float dt){

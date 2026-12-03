@@ -7,6 +7,7 @@
 typedef struct player{
     Entity base;
     size_t lives;
+    size_t score;
     float fire_cd;
     float fire_interval;
 }Player;
