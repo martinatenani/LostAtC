@@ -80,7 +80,7 @@ int main(int argc, char** argv){
                     float speed = (float)GetRandomValue(110, 220);
                     float hp = 2.0f;
 
-                    enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp);
+                    enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp, renderer, SPRITE_PLAYER);
                 }
             }
 
@@ -91,7 +91,7 @@ int main(int argc, char** argv){
                 if(bullet!=NULL){
                     float speed = 300.0f;
                     float dmg = 1.0f;
-                    bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg);
+                    bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg, renderer, SPRITE_PLAYER);
                     player_on_shoot(&player);
                 }
             }
@@ -152,7 +152,7 @@ int main(int argc, char** argv){
 
         //Draw active enemies
         for (size_t i = 0; i < enemy_pool.capacity; ++i) {
-            const Enemy *enemy = (const Enemy *)pool_get_const(&enemy_pool, i);
+            Enemy *enemy = (Enemy*)pool_get_const(&enemy_pool, i);
             if (enemy == NULL) continue;
 
             enemy_draw(enemy, BLUE);
@@ -160,7 +160,7 @@ int main(int argc, char** argv){
 
         //Draw active bullets
         for (size_t i = 0; i < bullet_pool.capacity; ++i) {
-            const Bullet *bullet = (const Bullet *)pool_get_const(&bullet_pool, i);
+            Bullet *bullet = (Bullet*)pool_get_const(&bullet_pool, i);
             if (bullet == NULL) continue;
 
             bullet_draw(bullet, GREEN);

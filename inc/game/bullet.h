@@ -16,7 +16,7 @@ typedef struct bullet{
 /// @param position 
 /// @param speed 
 /// @param hp 
-void bullet_spawn(Bullet* bullet, Vector2 position, float speed, float damage);
+void bullet_spawn(Bullet* bullet, Vector2 position, float speed, float damage, Renderer renderer, SpriteId spriteId);
 
 /// @brief
 /// @param bullet 
@@ -26,7 +26,7 @@ void bullet_update(Bullet* bullet, float dt);
 /// @brief 
 /// @param bullet 
 /// @param color 
-void bullet_draw(const Bullet* bullet, Color color);
+void bullet_draw(Bullet* bullet, Color color);
 
 /// @brief 
 /// @param bullet 
