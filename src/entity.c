@@ -6,11 +6,20 @@ void entity_init(Entity* entity){
     entity->size = (Vector2){0.0f, 0.0f};
     entity->rotation = 0.0f;
     entity->speed = 1.0f;
-    entity->sprite = SPRITE_PLAYER;
-    entity->tint = WHITE;
+}
+
+void entity_init_visuals(Entity* entity, Renderer renderer, SpriteId spriteId, Color tint){
+    entity->renderer = renderer;
+    entity->sprite.position = entity->position;
+    entity->sprite.size = entity->size;
+    entity->sprite.rotation = entity->rotation;
+    entity->sprite.spriteId = spriteId;
+    entity->sprite.tint = tint;
 }
 
 void entity_update(Entity* entity, const Controls* controls, float dt){
+    if(!entity || ! controls) return;
+
     entity->position.x += controls->movement.x * entity->speed * dt;
     entity->position.y += controls->movement.y * entity->speed * dt;
 
@@ -44,7 +53,21 @@ Rectangle define_collision_square(const Entity* entity){
     };
 }
 
+//Q: is it faster to leave it like this and make the evaluation at the moment
+// or add a struct inside and update it every frame??
 bool entity_collides(const Entity* a, const Entity* b){
     if(!a || !b) return false;
     return CheckCollisionRecs(define_collision_square(a), define_collision_square(b));
+}
+
+void entity_draw(const Entity* entity){
+    //this for printing the sprites
+    renderer_drawObject(&entity->renderer, &entity->sprite);
+}
+
+void entity_update_visuals(Entity* entity){
+    if(!entity) return;
+    entity->sprite.position = entity->position;
+    entity->sprite.size = entity->size;
+    entity->sprite.rotation = entity->rotation;
 }

@@ -14,8 +14,8 @@ typedef enum{
 typedef struct{
     Vector2 position;
     Vector2 size;
-    SpriteId sprite;
     float rotation;
+    SpriteId spriteId;
     Color tint;
 }RenderObject;
 

@@ -16,9 +16,9 @@ void renderer_shutdown(Renderer* renderer){
 }
 
 void renderer_drawObject(const Renderer* renderer, const RenderObject* obj){
-    if(obj->sprite < 0 || obj->sprite >= SPRITE_COUNT ) return;
+    if(obj->spriteId < 0 || obj->spriteId >= SPRITE_COUNT ) return;
     
-    Rectangle source = renderer->frames[obj->sprite];
+    Rectangle source = renderer->frames[obj->spriteId];
     Rectangle destination = {
         obj->position.x,
         obj->position.y,

@@ -23,7 +23,7 @@ int main(int argc, char** argv){
     renderer_init(&renderer, "assets\\1945_atlas.png");
 
     Player player;
-    player_spawn(&player, (Vector2){screenWidth*0.5, screenHeight*0.5}, 3);
+    player_spawn(&player, (Vector2){screenWidth*0.5, screenHeight*0.5}, 3, renderer, SPRITE_PLAYER);
 
     //Bullets
     StaticPool bullet_pool;
@@ -165,9 +165,6 @@ int main(int argc, char** argv){
 
             bullet_draw(bullet, GREEN);
         }
-    
-        //this for printing the sprites
-        //renderer_drawObject(&renderer, &player);
     
         //Draw the UI
         ui_draw(&hud, screenWidth, screenHeight);

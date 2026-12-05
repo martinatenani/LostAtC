@@ -1,20 +1,27 @@
 #include "player.h"
 #include "const.h"
 
-void player_spawn(Player* player, Vector2 position, size_t lives){
-    if(!player) return;
+void player_spawn(Player* player, Vector2 position, size_t lives, Renderer renderer, SpriteId spriteId) {
+    if (!player) return;
+
     entity_init(&player->base);
     player->base.position = position;
     player->base.size = (Vector2){48.0f, 48.0f};
     player->base.speed = 100.0f;
-    player->fire_interval = 0.03f; //TODO: move this inside the player 
-    player->fire_cd = 0;
+
+    // Set position and size first so sprite fields start with valid dimensions
+    entity_init_visuals(&player->base, renderer, spriteId, WHITE);
+    entity_update_visuals(&player->base);
+
+    player->fire_interval = 0.03f;
+    player->fire_cd = 0.0f;
     player->lives = lives;
     player->score = 0;
 }
 
-void player_update(Player* player, Controls* controls, float dt){
+void player_update(Player* player, Controls* controls, float dt) {
     if (!player) return;
+
     if (player->fire_cd > 0.0f) {
         player->fire_cd -= dt;
         if (player->fire_cd < 0.0f) {
@@ -23,26 +30,20 @@ void player_update(Player* player, Controls* controls, float dt){
     }
 
     if (controls) {
-        player->base.position.x += controls->movement.x * player->base.speed * dt;
-        player->base.position.y += controls->movement.y * player->base.speed * dt;
+        entity_update(&player->base, controls, dt);
     }
 
-    float half_w = player->base.size.x * 0.5f;
-    float half_h = player->base.size.y * 0.5f;
-
-    player->base.position.x = ClampFloat(player->base.position.x, half_w, (float)screenWidth - half_w);
-    player->base.position.y = ClampFloat(player->base.position.y, half_h, (float)screenHeight - half_h);
+    // Keep sprite transform synced with entity base
+    player->base.sprite.position = player->base.position;
+    player->base.sprite.size = player->base.size;
+    player->base.sprite.rotation = player->base.rotation;
 }
 
-void player_draw(const Player* player, Color color){
+void player_draw(Player* player, Color color) {
     if (!player) return;
-    Rectangle rect = {
-        player->base.position.x - player->base.size.x * 0.5f,
-        player->base.position.y - player->base.size.y * 0.5f,
-        player->base.size.x,
-        player->base.size.y
-    };
-    DrawRectangleRec(rect, color);
+    player->base.sprite.tint = color;
+    entity_update_visuals(&player->base);
+    entity_draw(&player->base);
 }
 
 bool player_can_shoot(const Player *player, const Controls *controls){

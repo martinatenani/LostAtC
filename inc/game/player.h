@@ -6,6 +6,7 @@
 
 typedef struct player{
     Entity base;
+    //these could be moved into stats for this player
     size_t lives;
     size_t score;
     float fire_cd;
@@ -16,7 +17,7 @@ typedef struct player{
 /// @param player 
 /// @param position 
 /// @param lives 
-void player_spawn(Player* player, Vector2 position, size_t lives);
+void player_spawn(Player* player, Vector2 position, size_t lives, Renderer renderer, SpriteId spriteId);
 
 /// @brief Update the player
 /// @param player 
@@ -26,7 +27,7 @@ void player_update(Player* player, Controls* controls, float dt);
 /// @brief Draw the player
 /// @param player 
 /// @param color 
-void player_draw(const Player* player, Color color);
+void player_draw(Player* player, Color color);
 
 /// @brief Shooting is enabled.
 /// @param player 
