@@ -37,73 +37,109 @@ int main(int argc, char** argv){
     Hud hud;
     ui_init(&hud, 16,20);
 
-    //Timer
+    //Timers
     float spawn_timer = 0.0f;
     float spawn_interval = 0.8f;
+
+    //Fixed_timestep
+    const float fixed_dt = 1.0f/60.0f;
+    const float max_frame_dt = 0.25f;
+    float accumulator = 0.0f;
     //---------------------------------------------------------
 
+    //GAME LOOP
     while(!WindowShouldClose()){
     //Update --------------------------------------------------
-        float dt = GetFrameTime();
-        controls_poll(&controls);
-        
-        player_update(&player, &controls, dt);
-
-        //spawn enemies on a timer
-        spawn_timer += dt;
-        if(spawn_timer >= spawn_interval){
-            spawn_timer -= spawn_interval;
-
-            size_t enemy_index_pool = 0;
-            Enemy* enemy = (Enemy*) pool_acquire(&enemy_pool, &enemy_index_pool);
-            if(enemy!=NULL){
-                //get a random position
-                float margin = 24.0f;
-                float x = (float)GetRandomValue((int)margin, screenWidth - (int)margin);
-                //set some random values for the enemy
-                float speed = (float)GetRandomValue(110, 220);
-                float hp = 2.0f;
-
-                enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp);
-            }
+        //Calculate fixed update
+        float frame_dt = GetFrameTime();
+        if(frame_dt > max_frame_dt){
+            frame_dt = max_frame_dt;
         }
+        accumulator += frame_dt;
 
-        //Update the enemies that are active in the pool (be them active or deactivate them)
-        for(size_t i = 0; i < enemy_pool.capacity; ++i){
-            Enemy* enemy = (Enemy*)pool_get(&enemy_pool, i);
-            if(enemy == NULL) continue;
+        //FIXED-UPDATE THINGS
+        while(accumulator >= fixed_dt){
 
-            enemy_update(enemy,dt);
+            //float dt = GetFrameTime();
+            controls_poll(&controls);
+            
+            player_update(&player, &controls, fixed_dt);
 
-            if(enemy->hp <= 0.0f || check_out_of_bounds_enemy(enemy)){
-                pool_release(&enemy_pool, i);
+            //spawn enemies on a timer
+            spawn_timer += fixed_dt;
+            if(spawn_timer >= spawn_interval){
+                spawn_timer -= spawn_interval;
+
+                size_t enemy_index_pool = 0;
+                Enemy* enemy = (Enemy*) pool_acquire(&enemy_pool, &enemy_index_pool);
+                if(enemy!=NULL){
+                    //get a random position
+                    float margin = 24.0f;
+                    float x = (float)GetRandomValue((int)margin, screenWidth - (int)margin);
+                    //set some random values for the enemy
+                    float speed = (float)GetRandomValue(110, 220);
+                    float hp = 2.0f;
+
+                    enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp);
+                }
             }
-        }
 
-        //Shoot bullets
-        if(player_can_shoot(&player, &controls)){
-            size_t bullet_index_pool = 0;
-            Bullet* bullet = (Bullet*) pool_acquire(&bullet_pool, &bullet_index_pool);
-            if(bullet!=NULL){
-                float speed = 300.0f;
-                float dmg = 1.0f;
-                bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg);
-                player_on_shoot(&player);
+            //Shoot bullets
+            if(player_can_shoot(&player, &controls)){
+                size_t bullet_index_pool = 0;
+                Bullet* bullet = (Bullet*) pool_acquire(&bullet_pool, &bullet_index_pool);
+                if(bullet!=NULL){
+                    float speed = 300.0f;
+                    float dmg = 1.0f;
+                    bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg);
+                    player_on_shoot(&player);
+                }
             }
-        }
 
-        //Update the bullets that are active in the pool
-        for(size_t i = 0; i < bullet_pool.capacity; ++i){
-            Bullet* bullet = (Bullet*)pool_get(&bullet_pool, i);
-            if(bullet == NULL) continue;
+            //Update active bullets + check for collisions
+            for(size_t bullet_i = 0; bullet_i < bullet_pool.capacity; ++bullet_i){
+                Bullet* bullet = (Bullet*)pool_get(&bullet_pool, bullet_i);
+                if(bullet == NULL) continue;
 
-            bullet_update(bullet,dt);
+                bullet_update(bullet,fixed_dt);
 
-            if(check_out_of_bounds_bullet(bullet)){
-                pool_release(&bullet_pool, i);
+                if(check_out_of_bounds_bullet(bullet)){
+                    pool_release(&bullet_pool, bullet_i);
+                }
+
+                //register an hit on the enemy
+                for(size_t enemy_i = 0; enemy_i < enemy_pool.capacity; ++enemy_i){
+                    Enemy* enemy = (Enemy*)pool_get(&enemy_pool, enemy_i);
+                    if(enemy == NULL) continue;
+                    
+                    if(entity_collides(&bullet->base, &enemy->base)){
+                        enemy->hp -= bullet->damage;
+                        pool_release(&bullet_pool, bullet_i);
+                    }
+                }
             }
-        }
 
+            //Update the enemies that are active in the pool (be them active or deactivate them)
+            for(size_t enemy_i = 0; enemy_i < enemy_pool.capacity; ++enemy_i){
+                Enemy* enemy = (Enemy*)pool_get(&enemy_pool, enemy_i);
+                if(enemy == NULL) continue;
+
+                enemy_update(enemy,fixed_dt);
+
+                if(enemy->hp <= 0.0f || check_out_of_bounds_enemy(enemy)){
+                    pool_release(&enemy_pool, enemy_i);
+                }
+
+                //NOTE: this can be moved inside the player to calla specific function.
+                //Check collisions between enemy and player
+                if (entity_collides(&enemy->base, &player.base)) {
+                        player.lives -= 1;
+                        pool_release(&enemy_pool, enemy_i);
+                }
+            }
+            
+            accumulator -= fixed_dt;
+        }
         //Update the UI stats
         ui_update(&hud, player.score, player.lives);
     //---------------------------------------------------------
@@ -129,8 +165,9 @@ int main(int argc, char** argv){
 
             bullet_draw(bullet, GREEN);
         }
-    //this for printing the sprites
-    //renderer_drawObject(&renderer, &player);
+    
+        //this for printing the sprites
+        //renderer_drawObject(&renderer, &player);
     
         //Draw the UI
         ui_draw(&hud, screenWidth, screenHeight);

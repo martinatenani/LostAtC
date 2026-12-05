@@ -18,6 +18,8 @@ add_executable(LostAtC
     src/UI.c
 )
 
+#add_library()
+
 #Paths for Raylib
 set(RAYLIB_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/inc")
 set(RAYLIB_LIBRARY_DIR "${CMAKE_SOURCE_DIR}/lib")

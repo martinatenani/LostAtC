@@ -24,6 +24,7 @@ void entity_init(Entity* entity);
 /// @param dt Delta time
 void entity_update(Entity* entity, const Controls* controls, float dt);
 
+/// @brief Defines screen boundaries
 typedef enum{
     BOUNDS_NONE     = 0,
     BOUNDS_TOP      = 1 << 0,
@@ -34,5 +35,8 @@ typedef enum{
 }BoundsMask;
 
 bool entity_out_bounds(const Entity* entity, int width, int height, unsigned int check_edges);
+
+Rectangle define_collision_square(const Entity* entity);
+bool entity_collides(const Entity* a, const Entity* b);
 
 #endif

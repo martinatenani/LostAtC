@@ -21,7 +21,6 @@ void entity_update(Entity* entity, const Controls* controls, float dt){
     entity->position.y = ClampFloat(entity->position.y, halfHeight, (float)screenHeight - halfHeight);
 }
 
-
 bool entity_out_bounds(const Entity* entity, int width, int height, unsigned int check_edges){
     if(!entity) return true;
 
@@ -34,4 +33,18 @@ bool entity_out_bounds(const Entity* entity, int width, int height, unsigned int
     if((check_edges & BOUNDS_RIGHT) && (entity->position.x + half_w) > (float)width) return true;
 
     return false;
+}
+
+Rectangle define_collision_square(const Entity* entity){
+    return(Rectangle){
+        entity->position.x - entity->size.x * 0.5f,
+        entity->position.y - entity->size.y * 0.5f,
+        entity->size.x,
+        entity->size.y
+    };
+}
+
+bool entity_collides(const Entity* a, const Entity* b){
+    if(!a || !b) return false;
+    return CheckCollisionRecs(define_collision_square(a), define_collision_square(b));
 }
