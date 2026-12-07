@@ -7,15 +7,29 @@ void renderer_init(Renderer* renderer, const char* atlasPath){
     renderer->atlas = LoadTexture(atlasPath);
 
     //Define a series of frames for the renderer to recover the sprite from the atlas
-    renderer->frames[SPRITE_PLAYER] = (Rectangle){0.0f, 0.0f, 32.0f, 32.0f};
+    const int rows = 16;
+    const int cols = 26;
+    const float pad = 0.5f;
+    /*
+    renderer->frames[SPRITE_PLAYER] = atlas_cell_rect(renderer->atlas, 0, 11, 2, 2, cols, rows, pad);
+    renderer->frames[SPRITE_ENEMY]  = atlas_cell_rect(renderer->atlas, 0, 3, 1, 1, cols, rows, pad);
+    renderer->frames[SPRITE_BULLET] = atlas_cell_rect(renderer->atlas, 1, 5, 1, 1, cols, rows, pad);
+    */
+
+    renderer->frames[SPRITE_PLAYER] = (Rectangle){  0.0f, 395.0f, 66.0f, 66.0f };
+    renderer->frames[SPRITE_ENEMY]  = (Rectangle){  0.0f, 100.0f, 33.0f, 33.0f };
+    renderer->frames[SPRITE_BULLET] = (Rectangle){ 34.0f, 170.0f, 28.0f, 28.0f };
+
     //Add other textures here
 }
 
 void renderer_shutdown(Renderer* renderer){
+    if(!renderer) return;
     UnloadTexture(renderer->atlas);
 }
 
 void renderer_drawObject(const Renderer* renderer, const RenderObject* obj){
+    if(!obj || !renderer ) return;
     if(obj->spriteId < 0 || obj->spriteId >= SPRITE_COUNT ) return;
     
     Rectangle source = renderer->frames[obj->spriteId];
@@ -31,4 +45,19 @@ void renderer_drawObject(const Renderer* renderer, const RenderObject* obj){
     };
 
     DrawTexturePro(renderer->atlas, source, destination, origin, obj->rotation, obj->tint);
+}
+
+static Rectangle atlas_cell_rect(Texture2D atlas, int col, int row, int span_cols, int span_rows, int cols, int rows, float pad){
+    float cell_w = (float)atlas.width/(float)cols;
+    float cell_h = (float)atlas.height/(float)rows;
+
+    TraceLog(LOG_INFO, "Cropped atlas %dx%d -> cell %.2fx%.2f",
+         atlas.width, atlas.height, cell_w, cell_h);
+
+    return(Rectangle){
+        .x = (float)col*cell_w + pad,
+        .y = (float)row*cell_h + pad,
+        .width = ((float)span_cols*cell_w) - (pad*2.0f),
+        .height = ((float)span_rows*cell_h) - (pad*2.0f)
+    };
 }

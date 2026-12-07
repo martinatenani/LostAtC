@@ -6,7 +6,7 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer rende
 
     entity_init(&player->base);
     player->base.position = position;
-    player->base.size = (Vector2){48.0f, 48.0f};
+    player->base.size = (Vector2){70.0f, 70.0f};
     player->base.speed = 100.0f;
 
     // Set position and size first so sprite fields start with valid dimensions

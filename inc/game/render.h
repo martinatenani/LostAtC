@@ -7,6 +7,8 @@
 /// @brief Define a sprite with ID's.
 typedef enum{
     SPRITE_PLAYER = 0,
+    SPRITE_ENEMY,
+    SPRITE_BULLET,
     SPRITE_COUNT //this for having the total number of sprites
 }SpriteId;
 
@@ -24,9 +26,24 @@ typedef struct{
     Rectangle frames[SPRITE_COUNT];
 }Renderer;
 
-
+/// @brief Init the renderer
+/// @param renderer 
+/// @param atlasPath 
 void renderer_init(Renderer* renderer, const char* atlasPath);
+/// @brief Clear the renderer
+/// @param renderer 
 void renderer_shutdown(Renderer* renderer);
+/// @brief Render an object on screen
+/// @param renderer 
+/// @param obj 
 void renderer_drawObject(const Renderer* renderer, const RenderObject* obj);
-
+/// @brief Support function to return a rectangle of a sprite.
+/// @param atlas 
+/// @param col 
+/// @param row 
+/// @param cols 
+/// @param rows 
+/// @param pad 
+/// @return 
+static Rectangle atlas_cell_rect(Texture2D atlas, int col, int row, int span_cols, int span_rows, int cols, int rows, float pad);
 #endif

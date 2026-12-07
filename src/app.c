@@ -20,7 +20,7 @@ int main(int argc, char** argv){
     controls_init(&controls);
 
     Renderer renderer = {0};
-    renderer_init(&renderer, "assets\\1945_atlas.png");
+    renderer_init(&renderer, "assets\\1945_atlas_cleanup.png");
 
     Player player;
     player_spawn(&player, (Vector2){screenWidth*0.5, screenHeight*0.5}, 3, renderer, SPRITE_PLAYER);
@@ -80,7 +80,7 @@ int main(int argc, char** argv){
                     float speed = (float)GetRandomValue(110, 220);
                     float hp = 2.0f;
 
-                    enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp, renderer, SPRITE_PLAYER);
+                    enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp, renderer, SPRITE_ENEMY);
                 }
             }
 
@@ -91,7 +91,7 @@ int main(int argc, char** argv){
                 if(bullet!=NULL){
                     float speed = 300.0f;
                     float dmg = 1.0f;
-                    bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg, renderer, SPRITE_PLAYER);
+                    bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg, renderer, SPRITE_BULLET);
                     player_on_shoot(&player);
                 }
             }
@@ -148,14 +148,14 @@ int main(int argc, char** argv){
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        player_draw(&player, RED);
+        player_draw(&player, WHITE);
 
         //Draw active enemies
         for (size_t i = 0; i < enemy_pool.capacity; ++i) {
             Enemy *enemy = (Enemy*)pool_get_const(&enemy_pool, i);
             if (enemy == NULL) continue;
 
-            enemy_draw(enemy, BLUE);
+            enemy_draw(enemy, WHITE);
         }
 
         //Draw active bullets
@@ -163,7 +163,7 @@ int main(int argc, char** argv){
             Bullet *bullet = (Bullet*)pool_get_const(&bullet_pool, i);
             if (bullet == NULL) continue;
 
-            bullet_draw(bullet, GREEN);
+            bullet_draw(bullet, WHITE);
         }
     
         //Draw the UI

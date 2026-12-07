@@ -5,7 +5,7 @@ void bullet_spawn(Bullet* bullet, Vector2 position, float speed, float damage, R
     if(!bullet) return;
     entity_init(&bullet->base);
     bullet->base.position = position;
-    bullet->base.size = (Vector2){10.0f, 10.0f};
+    bullet->base.size = (Vector2){30.0f, 30.0f};
     bullet->base.speed = -speed;
 
      // Set position and size first so sprite fields start with valid dimensions
