@@ -11,6 +11,8 @@ void renderer_init(Renderer* renderer, const char* atlasPath){
     const int rows = 16;
     const int cols = 26;
     const float pad = 0.5f;
+    float tex_size_W = (float)renderer->atlas.width;
+    float tex_size_H = (float)renderer->atlas.height;
     /*
     renderer->frames[SPRITE_PLAYER] = atlas_cell_rect(renderer->atlas, 0, 11, 2, 2, cols, rows, pad);
     renderer->frames[SPRITE_ENEMY]  = atlas_cell_rect(renderer->atlas, 0, 3, 1, 1, cols, rows, pad);
@@ -21,6 +23,7 @@ void renderer_init(Renderer* renderer, const char* atlasPath){
     renderer->frames[SPRITE_ENEMY]  = (Rectangle){  0.0f, 100.0f, 33.0f, 33.0f };
     renderer->frames[SPRITE_BULLET] = (Rectangle){ 34.0f, 170.0f, 28.0f, 28.0f };
     renderer->frames[SPRITE_SEA_BG] = (Rectangle){ 265.0f, 368.0f, 28.0f, 28.0f };
+    renderer->frames[SPRITE_HUD] = (Rectangle){ 0.0f, 0.0f, tex_size_W, tex_size_H };
 
 
     //Add other textures here

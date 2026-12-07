@@ -23,6 +23,9 @@ int main(int argc, char** argv){
     Renderer renderer = {0};
     renderer_init(&renderer, "assets\\1945_atlas_cleanup.png");
 
+    Renderer rendererUI = {0};
+    renderer_init(&rendererUI, "assets\\HUD.png");
+
     ScrollBg sea_bg = {0};
     bg_init(&sea_bg, SPRITE_SEA_BG, 64.0f, 64.0f, 90.0f); // 90 px/s downward
 
@@ -39,7 +42,7 @@ int main(int argc, char** argv){
 
     //UI
     Hud hud;
-    ui_init(&hud, 16,20);
+    ui_init(&hud, &rendererUI, SPRITE_HUD, 16, 20);
 
     //Timers
     float spawn_timer = 0.0f;

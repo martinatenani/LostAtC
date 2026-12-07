@@ -1,12 +1,25 @@
 #include "UI.h"
 
-void ui_init(Hud *hud, int padding, int font_size){
+void ui_init(Hud *hud, Renderer* renderer, SpriteId spriteId, int padding, int font_size){
     if (!hud) return;
     hud->score = 0;
     hud->lives = 0;
     hud->game_over = false;
     hud->padding = padding;
     hud->font_size = font_size;
+
+    Rectangle frame = renderer->frames[spriteId];
+
+    RenderObject ro = {
+        .position = { (frame.width*0.5), (float)screenHeight - (frame.height)*0.5f }, //pivot is set in the center
+        .size = { frame.width, frame.height },
+        .rotation = 0.0f,
+        .spriteId = spriteId,
+        .tint = WHITE,
+    };
+
+    hud->renderer = renderer;
+    hud->visuals = ro;
 }
 
 void ui_update(Hud *hud, int score, int lives){
@@ -18,7 +31,9 @@ void ui_update(Hud *hud, int score, int lives){
 
 void ui_draw(const Hud *hud, int screen_w, int screen_h){
     if(!hud) return;
+    renderer_drawObject(hud->renderer, &hud->visuals);
 
+    /*
     int pad = hud->padding;
     int font_size = hud->font_size;
     int line_gap = 6;
@@ -47,4 +62,5 @@ void ui_draw(const Hud *hud, int screen_w, int screen_h){
         DrawRectangle(x - 20, y - 12, text_w + 40, banner_font + 24, Fade(BLACK, 0.65f));
         DrawText(msg, x, y, banner_font, RAYWHITE);
     }
+    s*/
 }

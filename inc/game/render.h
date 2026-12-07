@@ -2,6 +2,7 @@
 #define RENDER_H
 
 #include "raylib.h"
+#include "const.h"
 ///Renderer splits the atlas in sprites that can be put on the screen and associates them with an object.
 
 /// @brief Define a sprite with ID's.
@@ -10,7 +11,7 @@ typedef enum{
     SPRITE_ENEMY,
     SPRITE_BULLET,
     SPRITE_SEA_BG,
-    //SPRITE_A,
+    SPRITE_HUD,
     //SPRITE_B,
     //SPRITE_C,
     SPRITE_COUNT, //this for having the total number of sprites
