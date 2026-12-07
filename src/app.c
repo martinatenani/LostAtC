@@ -8,6 +8,7 @@
 #include "player.h"
 #include "bullet.h"
 #include "UI.h"
+#include "bg.h"
 
 ///This contains the application
 
@@ -22,8 +23,11 @@ int main(int argc, char** argv){
     Renderer renderer = {0};
     renderer_init(&renderer, "assets\\1945_atlas_cleanup.png");
 
+    ScrollBg sea_bg = {0};
+    bg_init(&sea_bg, SPRITE_SEA_BG, 64.0f, 64.0f, 90.0f); // 90 px/s downward
+
     Player player;
-    player_spawn(&player, (Vector2){screenWidth*0.5, screenHeight*0.5}, 3, renderer, SPRITE_PLAYER);
+    player_spawn(&player, (Vector2){screenWidth*0.5, screenHeight*0.5}, 3, &renderer, SPRITE_PLAYER);
 
     //Bullets
     StaticPool bullet_pool;
@@ -62,7 +66,8 @@ int main(int argc, char** argv){
 
             //float dt = GetFrameTime();
             controls_poll(&controls);
-            
+
+            bg_update(&sea_bg, fixed_dt);
             player_update(&player, &controls, fixed_dt);
 
             //spawn enemies on a timer
@@ -80,7 +85,7 @@ int main(int argc, char** argv){
                     float speed = (float)GetRandomValue(110, 220);
                     float hp = 2.0f;
 
-                    enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp, renderer, SPRITE_ENEMY);
+                    enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp, &renderer, SPRITE_ENEMY);
                 }
             }
 
@@ -91,7 +96,7 @@ int main(int argc, char** argv){
                 if(bullet!=NULL){
                     float speed = 300.0f;
                     float dmg = 1.0f;
-                    bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg, renderer, SPRITE_BULLET);
+                    bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg, &renderer, SPRITE_BULLET);
                     player_on_shoot(&player);
                 }
             }
@@ -137,7 +142,7 @@ int main(int argc, char** argv){
                         pool_release(&enemy_pool, enemy_i);
                 }
             }
-            
+        
             accumulator -= fixed_dt;
         }
         //Update the UI stats
@@ -146,7 +151,9 @@ int main(int argc, char** argv){
 
     //Draw -------------------------------------------------------
         BeginDrawing();
-        ClearBackground(RAYWHITE);
+        ClearBackground(BLACK);
+
+        bg_draw(&sea_bg, &renderer, screenWidth, screenHeight);
 
         player_draw(&player, WHITE);
 

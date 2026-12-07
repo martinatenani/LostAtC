@@ -8,7 +8,7 @@ void entity_init(Entity* entity){
     entity->speed = 1.0f;
 }
 
-void entity_init_visuals(Entity* entity, Renderer renderer, SpriteId spriteId, Color tint){
+void entity_init_visuals(Entity* entity, Renderer* renderer, SpriteId spriteId, Color tint){
     entity->renderer = renderer;
     entity->sprite.position = entity->position;
     entity->sprite.size = entity->size;
@@ -62,7 +62,7 @@ bool entity_collides(const Entity* a, const Entity* b){
 
 void entity_draw(const Entity* entity){
     //this for printing the sprites
-    renderer_drawObject(&entity->renderer, &entity->sprite);
+    renderer_drawObject(entity->renderer, &entity->sprite);
 }
 
 void entity_update_visuals(Entity* entity){

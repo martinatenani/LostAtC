@@ -6,10 +6,14 @@
 
 /// @brief Define a sprite with ID's.
 typedef enum{
-    SPRITE_PLAYER = 0,
+    SPRITE_PLAYER,
     SPRITE_ENEMY,
     SPRITE_BULLET,
-    SPRITE_COUNT //this for having the total number of sprites
+    SPRITE_SEA_BG,
+    //SPRITE_A,
+    //SPRITE_B,
+    //SPRITE_C,
+    SPRITE_COUNT, //this for having the total number of sprites
 }SpriteId;
 
 /// @brief Define an object that has to be rendered.

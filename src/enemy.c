@@ -1,7 +1,7 @@
 #include "enemy.h"
 #include "const.h"
 
-void enemy_spawn(Enemy* enemy, Vector2 position, float speed, float hp, Renderer renderer, SpriteId spriteId){
+void enemy_spawn(Enemy* enemy, Vector2 position, float speed, float hp, Renderer* renderer, SpriteId spriteId){
     if(!enemy) return;
     entity_init(&enemy->base);
     enemy->base.position = position;

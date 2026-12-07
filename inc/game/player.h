@@ -17,7 +17,7 @@ typedef struct player{
 /// @param player 
 /// @param position 
 /// @param lives 
-void player_spawn(Player* player, Vector2 position, size_t lives, Renderer renderer, SpriteId spriteId);
+void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* renderer, SpriteId spriteId);
 
 /// @brief Update the player
 /// @param player 

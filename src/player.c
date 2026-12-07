@@ -1,7 +1,7 @@
 #include "player.h"
 #include "const.h"
 
-void player_spawn(Player* player, Vector2 position, size_t lives, Renderer renderer, SpriteId spriteId) {
+void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* renderer, SpriteId spriteId) {
     if (!player) return;
 
     entity_init(&player->base);

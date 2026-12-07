@@ -16,7 +16,7 @@ typedef struct bullet{
 /// @param position 
 /// @param speed 
 /// @param hp 
-void bullet_spawn(Bullet* bullet, Vector2 position, float speed, float damage, Renderer renderer, SpriteId spriteId);
+void bullet_spawn(Bullet* bullet, Vector2 position, float speed, float damage, Renderer* renderer, SpriteId spriteId);
 
 /// @brief
 /// @param bullet 

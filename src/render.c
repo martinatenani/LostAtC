@@ -1,4 +1,5 @@
 #include "render.h"
+#include <stdio.h>
 
 /// @brief Initialize the renderer with an atlas.
 /// @param renderer 
@@ -19,6 +20,7 @@ void renderer_init(Renderer* renderer, const char* atlasPath){
     renderer->frames[SPRITE_PLAYER] = (Rectangle){  0.0f, 395.0f, 66.0f, 66.0f };
     renderer->frames[SPRITE_ENEMY]  = (Rectangle){  0.0f, 100.0f, 33.0f, 33.0f };
     renderer->frames[SPRITE_BULLET] = (Rectangle){ 34.0f, 170.0f, 28.0f, 28.0f };
+    renderer->frames[SPRITE_SEA_BG] = (Rectangle){ 34.0f, 170.0f, 28.0f, 28.0f };
 
     //Add other textures here
 }
@@ -31,7 +33,7 @@ void renderer_shutdown(Renderer* renderer){
 void renderer_drawObject(const Renderer* renderer, const RenderObject* obj){
     if(!obj || !renderer ) return;
     if(obj->spriteId < 0 || obj->spriteId >= SPRITE_COUNT ) return;
-    
+
     Rectangle source = renderer->frames[obj->spriteId];
     Rectangle destination = {
         obj->position.x,
@@ -43,6 +45,14 @@ void renderer_drawObject(const Renderer* renderer, const RenderObject* obj){
         obj->size.x * 0.5f,
         obj->size.y * 0.5f,
     };
+
+   TraceLog(LOG_INFO,
+         "id=%d atlas=%u src=(%.1f,%.1f,%.1f,%.1f) dst=(%.1f,%.1f,%.1f,%.1f) tint=(%u,%u,%u,%u)",
+         (int)obj->spriteId,
+         renderer->atlas.id,
+         source.x, source.y, source.width, source.height,
+         destination.x, destination.y, destination.width, destination.height,
+         obj->tint.r, obj->tint.g, obj->tint.b, obj->tint.a);
 
     DrawTexturePro(renderer->atlas, source, destination, origin, obj->rotation, obj->tint);
 }

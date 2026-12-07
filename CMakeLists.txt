@@ -16,6 +16,7 @@ add_executable(LostAtC
     src/pool.c
     src/player.c
     src/UI.c
+    src/bg.c
 )
 
 #add_library()

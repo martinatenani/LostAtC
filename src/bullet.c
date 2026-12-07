@@ -1,7 +1,7 @@
 #include "bullet.h"
 #include "const.h"
 
-void bullet_spawn(Bullet* bullet, Vector2 position, float speed, float damage, Renderer renderer, SpriteId spriteId){
+void bullet_spawn(Bullet* bullet, Vector2 position, float speed, float damage, Renderer* renderer, SpriteId spriteId){
     if(!bullet) return;
     entity_init(&bullet->base);
     bullet->base.position = position;

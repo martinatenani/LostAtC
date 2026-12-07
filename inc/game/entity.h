@@ -12,7 +12,7 @@ typedef struct entity{
     float speed;
 
     //Visuals
-    Renderer renderer;
+    Renderer* renderer;
     RenderObject sprite;
 }Entity;
 
@@ -25,7 +25,7 @@ void entity_init(Entity* entity);
 /// @param renderer 
 /// @param spriteId 
 /// @param tint 
-void entity_init_visuals(Entity* entity, Renderer renderer, SpriteId spriteId, Color tint);
+void entity_init_visuals(Entity* entity, Renderer* renderer, SpriteId spriteId, Color tint);
 
 /// @brief Update the entity's state based on the provided controls.
 /// @param entity 
