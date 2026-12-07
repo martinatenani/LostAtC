@@ -13,6 +13,7 @@ void enemy_spawn(Enemy* enemy, Vector2 position, float speed, float hp, Renderer
     entity_update_visuals(&enemy->base);
 
     enemy->hp = hp;
+    enemy->value = 10;
 }
 
 void enemy_update(Enemy* enemy, float dt){

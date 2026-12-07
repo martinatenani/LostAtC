@@ -3,10 +3,12 @@
 
 #include "entity.h"
 #include "raylib.h"
+#include <stddef.h>
 
 typedef struct enemy{
     Entity base;
     float hp;
+    size_t value;
 }Enemy;
 
 void enemy_spawn(Enemy* enemy, Vector2 position, float speed, float hp, Renderer* renderer, SpriteId spriteId);

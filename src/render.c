@@ -50,14 +50,6 @@ void renderer_drawObject(const Renderer* renderer, const RenderObject* obj){
         obj->size.y * 0.5f,
     };
 
-   TraceLog(LOG_INFO,
-         "id=%d atlas=%u src=(%.1f,%.1f,%.1f,%.1f) dst=(%.1f,%.1f,%.1f,%.1f) tint=(%u,%u,%u,%u)",
-         (int)obj->spriteId,
-         renderer->atlas.id,
-         source.x, source.y, source.width, source.height,
-         destination.x, destination.y, destination.width, destination.height,
-         obj->tint.r, obj->tint.g, obj->tint.b, obj->tint.a);
-
     DrawTexturePro(renderer->atlas, source, destination, origin, obj->rotation, obj->tint);
 }
 

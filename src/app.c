@@ -10,6 +10,8 @@
 #include "UI.h"
 #include "bg.h"
 
+#include <stdio.h>
+
 ///This contains the application
 
 int main(int argc, char** argv){
@@ -86,7 +88,7 @@ int main(int argc, char** argv){
                     float x = (float)GetRandomValue((int)margin, screenWidth - (int)margin);
                     //set some random values for the enemy
                     float speed = (float)GetRandomValue(110, 220);
-                    float hp = 2.0f;
+                    float hp = 1.0f;
 
                     enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp, &renderer, SPRITE_ENEMY);
                 }
@@ -122,6 +124,7 @@ int main(int argc, char** argv){
                     
                     if(entity_collides(&bullet->base, &enemy->base)){
                         enemy->hp -= bullet->damage;
+                        player.score += enemy->value;
                         pool_release(&bullet_pool, bullet_i);
                     }
                 }

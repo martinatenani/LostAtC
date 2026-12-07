@@ -33,7 +33,6 @@ void ui_draw(const Hud *hud, int screen_w, int screen_h){
     if(!hud) return;
     renderer_drawObject(hud->renderer, &hud->visuals);
 
-    /*
     int pad = hud->padding;
     int font_size = hud->font_size;
     int line_gap = 6;
@@ -43,7 +42,7 @@ void ui_draw(const Hud *hud, int screen_w, int screen_h){
     int bar_height = (pad * 2) + (font_size * 2) + line_gap;
     int bar_y = screen_h - bar_height;
 
-    DrawRectangle(0, bar_y, screen_w, bar_height, LIGHTGRAY);
+    //DrawRectangle(0, bar_y, screen_w, bar_height, LIGHTGRAY);
     DrawLine(0, bar_y, screen_w, bar_y, GRAY);
 
     int score_y = bar_y + pad;
@@ -62,5 +61,4 @@ void ui_draw(const Hud *hud, int screen_w, int screen_h){
         DrawRectangle(x - 20, y - 12, text_w + 40, banner_font + 24, Fade(BLACK, 0.65f));
         DrawText(msg, x, y, banner_font, RAYWHITE);
     }
-    s*/
 }
