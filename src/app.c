@@ -229,6 +229,7 @@ int main(int argc, char** argv){
     //De-Initialization----------------------------------------------------
     pool_destroy(&enemy_pool);
     pool_destroy(&bullet_pool);
+    pool_destroy(&island_pool);
     renderer_shutdown(&renderer);
     CloseWindow();
     //---------------------------------------------------------------------

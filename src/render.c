@@ -23,9 +23,9 @@ void renderer_init(Renderer* renderer, const char* atlasPath){
     renderer->frames[SPRITE_ENEMY]  = (Rectangle){  0.0f, 100.0f, 33.0f, 33.0f };
     renderer->frames[SPRITE_BULLET] = (Rectangle){ 34.0f, 170.0f, 28.0f, 28.0f };
     renderer->frames[SPRITE_SEA_BG] = (Rectangle){ 265.0f, 368.0f, 28.0f, 28.0f };
-    renderer->frames[SPRITE_ISLAND_1] = (Rectangle){ 34.0f, 170.0f, 28.0f, 28.0f };
-    renderer->frames[SPRITE_ISLAND_2] = (Rectangle){ 34.0f, 170.0f, 28.0f, 28.0f };
-    renderer->frames[SPRITE_ISLAND_3] = (Rectangle){ 34.0f, 170.0f, 28.0f, 28.0f };
+    renderer->frames[SPRITE_ISLAND_1] = (Rectangle){ 99.0f, 495.0f, 66.0f, 66.0f }; //163.0f, 495.0f, 66.0f, 66.0f
+    renderer->frames[SPRITE_ISLAND_2] = (Rectangle){ 163.0f, 495.0f, 66.0f, 66.0f }; //99.0f, 495.0f, 66.0f, 66.0f
+    renderer->frames[SPRITE_ISLAND_3] = (Rectangle){ 229.0f, 495.0f, 66.0f, 66.0f };
     renderer->frames[SPRITE_HUD] = (Rectangle){ 0.0f, 0.0f, tex_size_W, tex_size_H };
 
 
