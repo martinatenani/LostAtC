@@ -96,6 +96,7 @@ int main(int argc, char** argv){
                 }
             }
 
+            //updating the islands immediately
             for (size_t i = 0; i < island_pool.capacity; ++i) {
                 Island* island = (Island*)pool_get(&island_pool, i);
                 if (island == NULL) continue;
@@ -103,6 +104,7 @@ int main(int argc, char** argv){
                 island_update(island, fixed_dt, screenHeight, &island_pool, i);
             }
 
+            //updating the player
             player_update(&player, &controls, fixed_dt);
 
             //spawn enemies on a timer
@@ -189,8 +191,10 @@ int main(int argc, char** argv){
         BeginDrawing();
         ClearBackground(BLACK);
 
+        //Draw the bg (sea)
         bg_draw(&sea_bg, &renderer, screenWidth, screenHeight);
 
+        //draw the islands
         for (size_t i = 0; i < island_pool.capacity; ++i) {
             Island *island = (Island*)pool_get_const(&island_pool, i);
             if (island == NULL) continue;
