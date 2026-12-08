@@ -21,6 +21,8 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
     player->max_fuel = 100.0f;
     player->current_fuel = player->max_fuel;
     player->fuel_burn_rate = 5.0f;
+
+    player->isAlive = true;
 }
 
 void player_update(Player* player, Controls* controls, float dt) {

@@ -14,6 +14,7 @@ typedef struct player{
     float max_fuel;
     float current_fuel;
     float fuel_burn_rate;
+    bool isAlive;
 }Player;
 
 /// @brief Spawn a player
