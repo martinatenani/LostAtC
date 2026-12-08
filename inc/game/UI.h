@@ -5,6 +5,7 @@
 #include "raylib.h"
 #include "render.h"
 #include "const.h"
+#include "player.h"
 
 typedef struct {
     int score;
@@ -14,11 +15,12 @@ typedef struct {
     int font_size;
 
     Renderer* renderer;
+    const Player* player;
     RenderObject visuals;
 } Hud;
 
-void ui_init(Hud *hud, Renderer* renderer, SpriteId spriteId, int padding, int font_size);
+void ui_init(Hud *hud, Renderer* renderer, const Player* player, SpriteId spriteId, int padding, int font_size);
 void ui_update(Hud *hud, int score, int lives);
-void ui_draw(const Hud *hud, int screen_w, int screen_h);
+void ui_draw(const Hud *hud, Renderer* atlasRenderer, int screen_w, int screen_h);
 
 #endif //UI_H

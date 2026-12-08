@@ -18,7 +18,8 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
     player->fire_cd = 0.0f;
     player->lives = lives;
     player->score = 0;
-    player->fuel = 100.0f;
+    player->max_fuel = 100.0f;
+    player->current_fuel = player->max_fuel;
     player->fuel_burn_rate = 5.0f;
 }
 
@@ -42,11 +43,11 @@ void player_update(Player* player, Controls* controls, float dt) {
     player->base.sprite.rotation = player->base.rotation;
 
     //fuel update
-    printf("Fuel is: %.1f\n", player->fuel);
-    if (player->fuel > 0.0f) {
-        player->fuel -= player->fuel_burn_rate * dt;
-        if (player->fuel < 0.0f) {
-            player->fuel = 0.0f;
+    printf("Fuel is: %.1f\n", player->current_fuel);
+    if (player->current_fuel > 0.0f) {
+        player->current_fuel -= player->fuel_burn_rate * dt;
+        if (player->current_fuel < 0.0f) {
+            player->current_fuel = 0.0f;
         }
     }
 }

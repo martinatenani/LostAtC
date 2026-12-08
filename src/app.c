@@ -48,7 +48,7 @@ int main(int argc, char** argv){
 
     //UI
     Hud hud;
-    ui_init(&hud, &rendererUI, SPRITE_HUD, 16, 20);
+    ui_init(&hud, &rendererUI, &player, SPRITE_HUD, 12, 20);
 
     //Timers
     float spawn_timer = 0.0f;
@@ -221,7 +221,7 @@ int main(int argc, char** argv){
         }
        
         //Draw the UI
-        ui_draw(&hud, screenWidth, screenHeight);
+        ui_draw(&hud, &renderer, screenWidth, screenHeight);
         EndDrawing();
     //-----------------------------------------------------------
     }//WindowShouldClose
@@ -231,6 +231,7 @@ int main(int argc, char** argv){
     pool_destroy(&bullet_pool);
     pool_destroy(&island_pool);
     renderer_shutdown(&renderer);
+    renderer_shutdown(&rendererUI);
     CloseWindow();
     //---------------------------------------------------------------------
 

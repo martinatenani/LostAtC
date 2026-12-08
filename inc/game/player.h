@@ -11,7 +11,8 @@ typedef struct player{
     size_t score;
     float fire_cd;
     float fire_interval;
-    float fuel;
+    float max_fuel;
+    float current_fuel;
     float fuel_burn_rate;
 }Player;
 

@@ -26,8 +26,9 @@ void renderer_init(Renderer* renderer, const char* atlasPath){
     renderer->frames[SPRITE_ISLAND_1] = (Rectangle){ 99.0f, 495.0f, 66.0f, 66.0f }; //163.0f, 495.0f, 66.0f, 66.0f
     renderer->frames[SPRITE_ISLAND_2] = (Rectangle){ 163.0f, 495.0f, 66.0f, 66.0f }; //99.0f, 495.0f, 66.0f, 66.0f
     renderer->frames[SPRITE_ISLAND_3] = (Rectangle){ 229.0f, 495.0f, 66.0f, 66.0f };
+    
     renderer->frames[SPRITE_HUD] = (Rectangle){ 0.0f, 0.0f, tex_size_W, tex_size_H };
-
+    renderer->frames[SPRITE_LIVES_HUD] = (Rectangle){ 235.0f, 98.0f, 33.0f, 33.0f };
 
     //Add other textures here
 }
