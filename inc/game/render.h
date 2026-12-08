@@ -12,8 +12,9 @@ typedef enum{
     SPRITE_BULLET,
     SPRITE_SEA_BG,
     SPRITE_HUD,
-    //SPRITE_B,
-    //SPRITE_C,
+    SPRITE_ISLAND_1,
+    SPRITE_ISLAND_2,
+    SPRITE_ISLAND_3,
     SPRITE_COUNT, //this for having the total number of sprites
 }SpriteId;
 

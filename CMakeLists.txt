@@ -17,6 +17,7 @@ add_executable(LostAtC
     src/player.c
     src/UI.c
     src/bg.c
+    src/island.c
 )
 
 #add_library()

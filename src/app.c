@@ -9,6 +9,7 @@
 #include "bullet.h"
 #include "UI.h"
 #include "bg.h"
+#include "island.h"
 
 #include <stdio.h>
 
@@ -31,6 +32,9 @@ int main(int argc, char** argv){
     ScrollBg sea_bg = {0};
     bg_init(&sea_bg, SPRITE_SEA_BG, 64.0f, 64.0f, 90.0f); // 90 px/s downward
 
+    StaticPool island_pool;
+    pool_init(&island_pool, POOL_MAX_SLOTS, sizeof(Island));
+
     Player player;
     player_spawn(&player, (Vector2){screenWidth*0.5, screenHeight*0.5}, 3, &renderer, SPRITE_PLAYER);
 
@@ -49,6 +53,8 @@ int main(int argc, char** argv){
     //Timers
     float spawn_timer = 0.0f;
     float spawn_interval = 0.8f;
+    float island_spawn_timer = 0.0f;
+    float island_spawn_interval = 3.0f;
 
     //Fixed_timestep
     const float fixed_dt = 1.0f/60.0f;
@@ -73,6 +79,30 @@ int main(int argc, char** argv){
             controls_poll(&controls);
 
             bg_update(&sea_bg, fixed_dt);
+
+            //spawning islands
+            island_spawn_timer += fixed_dt;
+            if (island_spawn_timer >= island_spawn_interval) {
+                island_spawn_timer -= island_spawn_interval;
+
+                size_t island_index = 0;
+                Island* island = (Island*)pool_acquire(&island_pool, &island_index);
+                if (island != NULL) {
+                    float margin = 48.0f;
+                    float x = (float)GetRandomValue((int)margin, screenWidth - (int)margin);
+                    SpriteId id = (GetRandomValue(0, 1) == 0) ? SPRITE_ISLAND_1 : SPRITE_ISLAND_2;
+
+                    island_spawn(island, (Vector2){ x, -40.0f }, sea_bg.scroll_speed, &renderer, id);
+                }
+            }
+
+            for (size_t i = 0; i < island_pool.capacity; ++i) {
+                Island* island = (Island*)pool_get(&island_pool, i);
+                if (island == NULL) continue;
+
+                island_update(island, fixed_dt, screenHeight, &island_pool, i);
+            }
+
             player_update(&player, &controls, fixed_dt);
 
             //spawn enemies on a timer
@@ -161,6 +191,13 @@ int main(int argc, char** argv){
 
         bg_draw(&sea_bg, &renderer, screenWidth, screenHeight);
 
+        for (size_t i = 0; i < island_pool.capacity; ++i) {
+            Island *island = (Island*)pool_get_const(&island_pool, i);
+            if (island == NULL) continue;
+
+            island_draw(island, &renderer);
+        }
+
         player_draw(&player, WHITE);
 
         //Draw active enemies
@@ -178,7 +215,7 @@ int main(int argc, char** argv){
 
             bullet_draw(bullet, WHITE);
         }
-    
+       
         //Draw the UI
         ui_draw(&hud, screenWidth, screenHeight);
         EndDrawing();
