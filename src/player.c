@@ -1,5 +1,6 @@
 #include "player.h"
 #include "const.h"
+#include <stdio.h>
 
 void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* renderer, SpriteId spriteId) {
     if (!player) return;
@@ -17,6 +18,8 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
     player->fire_cd = 0.0f;
     player->lives = lives;
     player->score = 0;
+    player->fuel = 100.0f;
+    player->fuel_burn_rate = 5.0f;
 }
 
 void player_update(Player* player, Controls* controls, float dt) {
@@ -37,6 +40,15 @@ void player_update(Player* player, Controls* controls, float dt) {
     player->base.sprite.position = player->base.position;
     player->base.sprite.size = player->base.size;
     player->base.sprite.rotation = player->base.rotation;
+
+    //fuel update
+    printf("Fuel is: %.1f\n", player->fuel);
+    if (player->fuel > 0.0f) {
+        player->fuel -= player->fuel_burn_rate * dt;
+        if (player->fuel < 0.0f) {
+            player->fuel = 0.0f;
+        }
+    }
 }
 
 void player_draw(Player* player, Color color) {
