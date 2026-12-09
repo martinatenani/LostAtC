@@ -31,6 +31,7 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
 
 void player_update(Player* player, Controls* controls, float dt) {
     if (!player) return;
+    if(!player->isAlive) return; //do not update the player if we are dead
 
     if (player->fire_cd > 0.0f) {
         player->fire_cd -= dt;
@@ -71,6 +72,7 @@ void player_draw(Player* player, Color color) {
 
 bool player_can_shoot(const Player *player, const Controls *controls){
     if (!player || !controls) return false;
+    if(!player->isAlive) return false;
     return controls->shootPressed && player->fire_cd <= 0.0f;
 }
 

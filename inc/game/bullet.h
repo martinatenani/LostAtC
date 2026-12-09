@@ -9,7 +9,37 @@ typedef struct bullet{
     float damage;
     Vector2 velocity;
     bool from_enemy;
+    bool isExploding;
+    Animator animator;
 }Bullet;
+
+static const SpriteId BULLET_FLY_FRAMES[] = {
+    SPRITE_BULLET
+};
+
+static const AnimationClip BULLET_FLY_CLIP = {
+    .frames = BULLET_FLY_FRAMES,
+    .frameCount = sizeof(BULLET_FLY_FRAMES)/sizeof(BULLET_FLY_FRAMES[0]),
+    .frameDuration = 0.10f,
+    .loop = true
+};
+
+static const SpriteId BULLET_EXPLOSION_FRAMES[] = {
+    SPRITE_BULLET_EXPLOSION_0,
+    SPRITE_BULLET_EXPLOSION_1,
+    SPRITE_BULLET_EXPLOSION_2,
+    SPRITE_BULLET_EXPLOSION_3,
+    SPRITE_BULLET_EXPLOSION_4,
+    SPRITE_BULLET_EXPLOSION_5,
+    //add more sprites
+};
+
+static const AnimationClip BULLET_EXPLOSION_CLIP = {
+    .frames = BULLET_EXPLOSION_FRAMES,
+    .frameCount = sizeof(BULLET_EXPLOSION_FRAMES) / sizeof(BULLET_EXPLOSION_FRAMES[0]),
+    .frameDuration = 0.10f,
+    .loop = false
+};
 
 //TODO: these could be moved inside entity i think, making them generic.
 
@@ -35,4 +65,6 @@ void bullet_draw(Bullet* bullet, Color color);
 /// @return 
 bool  check_out_of_bounds_bullet(Bullet* bullet);
 
+
+void bullet_start_explosion(Bullet* bullet);
 #endif //BULLET_H

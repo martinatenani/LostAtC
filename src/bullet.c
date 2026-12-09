@@ -7,9 +7,14 @@ void bullet_spawn(Bullet* bullet, Vector2 position, float speed, float damage, R
     bullet->base.position = position;
     bullet->base.size = (Vector2){30.0f, 30.0f};
     bullet->base.speed = -speed;
+    bullet->isExploding = false;
 
      // Set position and size first so sprite fields start with valid dimensions
     entity_init_visuals(&bullet->base, renderer, spriteId, WHITE);
+
+    anim_init(&bullet->animator, &BULLET_FLY_CLIP);
+    bullet->base.sprite.spriteId = anim_current_sprite(&bullet->animator, spriteId);
+
     entity_update_visuals(&bullet->base);
 
     bullet->damage = damage;
@@ -17,11 +22,27 @@ void bullet_spawn(Bullet* bullet, Vector2 position, float speed, float damage, R
 
 void bullet_update(Bullet* bullet, float dt){
     if(!bullet) return;
+
+    if(bullet->isExploding){
+        anim_update(&bullet->animator, dt);
+        bullet->base.sprite.spriteId = anim_current_sprite(&bullet->animator, bullet->base.sprite.spriteId);
+        return;
+    }
+
     bullet->base.position.y += bullet->base.speed*dt;
+    anim_update(&bullet->animator, dt);
+    bullet->base.sprite.spriteId = anim_current_sprite(&bullet->animator, bullet->base.sprite.spriteId);
+}
+
+void bullet_start_explosion(Bullet* bullet){
+    if(!bullet || bullet->isExploding) return;
+    bullet->isExploding = true;
+    anim_set_clip(&bullet->animator, &BULLET_EXPLOSION_CLIP, true);
 }
 
 void bullet_draw(Bullet* bullet, Color color){
     if (!bullet) return;
+    bullet->base.sprite.spriteId = anim_current_sprite(&bullet->animator, bullet->base.sprite.spriteId);
     bullet->base.sprite.tint = color;
     entity_update_visuals(&bullet->base);
     entity_draw(&bullet->base);

@@ -105,38 +105,36 @@ int main(int argc, char** argv){
             }
 
             //updating the player
-            if(player.isAlive){
-                player_update(&player, &controls, fixed_dt);
+            player_update(&player, &controls, fixed_dt);
 
-                //spawn enemies on a timer
-                spawn_timer += fixed_dt;
-                if(spawn_timer >= spawn_interval){
-                    spawn_timer -= spawn_interval;
+            //spawn enemies on a timer
+            spawn_timer += fixed_dt;
+            if(spawn_timer >= spawn_interval){
+                spawn_timer -= spawn_interval;
 
-                    size_t enemy_index_pool = 0;
-                    Enemy* enemy = (Enemy*) pool_acquire(&enemy_pool, &enemy_index_pool);
-                    if(enemy!=NULL){
-                        //get a random position
-                        float margin = 24.0f;
-                        float x = (float)GetRandomValue((int)margin, screenWidth - (int)margin);
-                        //set some random values for the enemy
-                        float speed = (float)GetRandomValue(110, 220);
-                        float hp = 1.0f;
+                size_t enemy_index_pool = 0;
+                Enemy* enemy = (Enemy*) pool_acquire(&enemy_pool, &enemy_index_pool);
+                if(enemy!=NULL){
+                    //get a random position
+                    float margin = 24.0f;
+                    float x = (float)GetRandomValue((int)margin, screenWidth - (int)margin);
+                    //set some random values for the enemy
+                    float speed = (float)GetRandomValue(110, 220);
+                    float hp = 1.0f;
 
-                        enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp, &renderer, SPRITE_ENEMY);
-                    }
+                    enemy_spawn(enemy, (Vector2){ x, -16.0f }, speed, hp, &renderer, SPRITE_ENEMY);
                 }
+            }
 
-                //Shoot bullets
-                if(player_can_shoot(&player, &controls)){
-                    size_t bullet_index_pool = 0;
-                    Bullet* bullet = (Bullet*) pool_acquire(&bullet_pool, &bullet_index_pool);
-                    if(bullet!=NULL){
-                        float speed = 300.0f;
-                        float dmg = 1.0f;
-                        bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg, &renderer, SPRITE_BULLET);
-                        player_on_shoot(&player);
-                    }
+            //Shoot bullets
+            if(player_can_shoot(&player, &controls)){
+                size_t bullet_index_pool = 0;
+                Bullet* bullet = (Bullet*) pool_acquire(&bullet_pool, &bullet_index_pool);
+                if(bullet!=NULL){
+                    float speed = 300.0f;
+                    float dmg = 1.0f;
+                    bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg, &renderer, SPRITE_BULLET);
+                    player_on_shoot(&player);
                 }
             }
 
@@ -147,6 +145,13 @@ int main(int argc, char** argv){
 
                 bullet_update(bullet, fixed_dt);
 
+                if (bullet->isExploding) {
+                    if (bullet->animator.finished) {
+                        pool_release(&bullet_pool, bullet_i);
+                    }
+                    continue;
+                }
+
                 //check for OOB
                 if (check_out_of_bounds_bullet(bullet)) {
                     pool_release(&bullet_pool, bullet_i);
@@ -156,7 +161,8 @@ int main(int argc, char** argv){
                 if (bullet->from_enemy) {
                     if (player.isAlive && entity_collides(&bullet->base, &player.base)) {
                         player.lives -= 1;
-                        pool_release(&bullet_pool, bullet_i);
+                        bullet_start_explosion(bullet);
+                        //pool_release(&bullet_pool, bullet_i);
 
                         if (player.lives <= 0) {
                             player.isAlive = false;
@@ -171,12 +177,14 @@ int main(int argc, char** argv){
                     if (other_i == bullet_i) continue;
 
                     Bullet* other = (Bullet*)pool_get(&bullet_pool, other_i);
-                    if (other == NULL || !other->from_enemy) continue;
+                    if (other == NULL || !other->from_enemy || other->isExploding) continue;
 
                     if (entity_collides(&bullet->base, &other->base)) {
                         //animation
-                        pool_release(&bullet_pool, other_i);
-                        pool_release(&bullet_pool, bullet_i);
+                        bullet_start_explosion(other);
+                        bullet_start_explosion(bullet);
+                        //pool_release(&bullet_pool, other_i);
+                        //pool_release(&bullet_pool, bullet_i);
                         destroyed = true;
                         break;
                     }
@@ -189,9 +197,11 @@ int main(int argc, char** argv){
                     if (enemy == NULL) continue;
 
                     if (entity_collides(&bullet->base, &enemy->base)) {
+                        //animation
                         enemy->hp -= bullet->damage;
                         player.score += enemy->value;
-                        pool_release(&bullet_pool, bullet_i);
+                        bullet_start_explosion(bullet);
+                        //pool_release(&bullet_pool, bullet_i);
                         destroyed = true;
                         break;
                     }
