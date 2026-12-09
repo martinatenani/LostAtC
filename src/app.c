@@ -147,6 +147,7 @@ int main(int argc, char** argv){
 
                 bullet_update(bullet, fixed_dt);
 
+                //check for OOB
                 if (check_out_of_bounds_bullet(bullet)) {
                     pool_release(&bullet_pool, bullet_i);
                     continue;
@@ -164,8 +165,25 @@ int main(int argc, char** argv){
                     continue;
                 }
 
-                // Player bullet vs. enemies
-                bool hit = false;
+                //check player bullet against enemy bullets
+                bool destroyed = false;
+                for (size_t other_i = 0; other_i < bullet_pool.capacity; ++other_i) {
+                    if (other_i == bullet_i) continue;
+
+                    Bullet* other = (Bullet*)pool_get(&bullet_pool, other_i);
+                    if (other == NULL || !other->from_enemy) continue;
+
+                    if (entity_collides(&bullet->base, &other->base)) {
+                        //animation
+                        pool_release(&bullet_pool, other_i);
+                        pool_release(&bullet_pool, bullet_i);
+                        destroyed = true;
+                        break;
+                    }
+                }
+                if (destroyed) continue;
+
+                //check player bullet against enemies
                 for (size_t enemy_i = 0; enemy_i < enemy_pool.capacity; ++enemy_i) {
                     Enemy* enemy = (Enemy*)pool_get(&enemy_pool, enemy_i);
                     if (enemy == NULL) continue;
@@ -174,11 +192,11 @@ int main(int argc, char** argv){
                         enemy->hp -= bullet->damage;
                         player.score += enemy->value;
                         pool_release(&bullet_pool, bullet_i);
-                        hit = true;
+                        destroyed = true;
                         break;
                     }
                 }
-                if (hit) continue;
+                if (destroyed) continue;
             }
 
             //Update the enemies that are active in the pool (be them active or deactivate them)
