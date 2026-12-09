@@ -75,4 +75,6 @@ void player_take_dmg(Player* player, float dmg);
 
 void player_add_fuel(Player* player, float amount);
 
+bool player_has_fuel(const Player* player);
+
 #endif //PLAYER_H

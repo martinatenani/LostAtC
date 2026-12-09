@@ -1,4 +1,5 @@
 #include "UI.h"
+#include <math.h>
 
 void ui_init(Hud *hud, Renderer* renderer, const Player* player, SpriteId spriteId, int padding, int font_size){
     if (!hud) return;
@@ -87,4 +88,22 @@ void ui_draw(const Hud *hud, Renderer* atlasRenderer, int screen_w, int screen_h
         DrawRectangle(x - 20, y - 12, text_w + 40, banner_font + 24, Fade(BLACK, 0.65f));
         DrawText(msg, x, y, banner_font, RAYWHITE);
     }
+}
+
+void ui_empty_fuel(const Hud* hud, Vector2 position) {
+    if (!hud) return;
+
+    const char* text = "EMPTY FUEL";
+    float fontSize = 20.0f;
+
+    //pulse
+    float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 8.0f);
+    Color textColor = Fade(RED, 0.35f + 0.65f * pulse);
+
+    int width = GetScreenWidth();
+    int textWidth = MeasureText(text, fontSize);
+    float drawX = (width - textWidth) * 0.5f;
+    float drawY = position.y;
+
+    DrawText(text, (int)drawX, (int)drawY, fontSize, textColor);
 }

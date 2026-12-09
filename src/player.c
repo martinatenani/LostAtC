@@ -24,7 +24,7 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
     player->lives = lives;
     player->score = 0;
     
-    player->max_fuel = 300.0f;
+    player->max_fuel = 50.0f;
     player->current_fuel = player->max_fuel;
     player->fuel_burn_rate = 5.0f;
 
@@ -74,6 +74,17 @@ void player_update(Player* player, Controls* controls, float dt) {
             player->current_fuel = 0.0f;
         }
     }
+
+    //pfuel absence slows player and impedes shooting
+    bool has_fuel = player_has_fuel(player);
+    float effective_speed = has_fuel ? player->base.speed : (player->base.speed * 0.35f);
+
+    if (controls) {
+        float prev_speed = player->base.speed;
+        player->base.speed = effective_speed;
+        entity_update(&player->base, controls, dt);
+        player->base.speed = prev_speed;
+    }
 }
 
 void player_draw(Player* player, Color color) {
@@ -95,7 +106,7 @@ void player_draw(Player* player, Color color) {
 
 bool player_can_shoot(const Player *player, const Controls *controls){
     if (!player || !controls) return false;
-    if(!player->isAlive) return false;
+    if(!player->isAlive || !player_has_fuel(player)) return false;
     return controls->shootPressed && player->fire_cd <= 0.0f;
 }
 
@@ -138,4 +149,8 @@ void player_add_fuel(Player* player, float amount) {
     if (player->current_fuel > player->max_fuel) {
         player->current_fuel = player->max_fuel;
     }
+}
+
+bool player_has_fuel(const Player* player) {
+    return player != NULL && player->current_fuel > 0.0f;
 }

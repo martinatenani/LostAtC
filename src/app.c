@@ -187,8 +187,6 @@ int main(int argc, char** argv){
                         //animation
                         bullet_start_explosion(other);
                         bullet_start_explosion(bullet);
-                        //pool_release(&bullet_pool, other_i);
-                        //pool_release(&bullet_pool, bullet_i);
                         destroyed = true;
                         break;
                     }
@@ -205,7 +203,6 @@ int main(int argc, char** argv){
                         enemy->hp -= bullet->damage;
                         player.score += enemy->value;
                         bullet_start_explosion(bullet);
-                        //pool_release(&bullet_pool, bullet_i);
                         destroyed = true;
                         break;
                     }
@@ -310,6 +307,13 @@ int main(int argc, char** argv){
        
         //Draw the UI
         ui_draw(&hud, &renderer, screenWidth, screenHeight);
+
+        
+        //player is out of fuel
+        if (player.isAlive && !player_has_fuel(&player)) {
+            ui_empty_fuel(&hud, (Vector2){ 0.0f, 16.0f });
+        }
+
         EndDrawing();
     //-----------------------------------------------------------
     }//WindowShouldClose
