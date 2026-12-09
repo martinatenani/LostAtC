@@ -12,6 +12,10 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
 
     // Set position and size first so sprite fields start with valid dimensions
     entity_init_visuals(&player->base, renderer, spriteId, WHITE);
+    
+    anim_init(&player->animator, &PLAYER_IDLE_CLIP);
+    player->base.sprite.spriteId = anim_current_sprite(&player->animator, spriteId);
+
     entity_update_visuals(&player->base);
 
     player->fire_interval = 0.03f;
@@ -39,10 +43,13 @@ void player_update(Player* player, Controls* controls, float dt) {
         entity_update(&player->base, controls, dt);
     }
 
+    anim_update(&player->animator, dt);
+
     // Keep sprite transform synced with entity base
     player->base.sprite.position = player->base.position;
     player->base.sprite.size = player->base.size;
     player->base.sprite.rotation = player->base.rotation;
+    player->base.sprite.spriteId = anim_current_sprite(&player->animator, player->base.sprite.spriteId);
 
     //fuel update
     printf("Fuel is: %.1f\n", player->current_fuel);
@@ -56,6 +63,7 @@ void player_update(Player* player, Controls* controls, float dt) {
 
 void player_draw(Player* player, Color color) {
     if (!player) return;
+    player->base.sprite.spriteId = anim_current_sprite(&player->animator, player->base.sprite.spriteId);
     player->base.sprite.tint = color;
     entity_update_visuals(&player->base);
     entity_draw(&player->base);

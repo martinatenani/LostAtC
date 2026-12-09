@@ -10,6 +10,10 @@ void enemy_spawn(Enemy* enemy, Vector2 position, float speed, float hp, Renderer
 
     // Set position and size first so sprite fields start with valid dimensions
     entity_init_visuals(&enemy->base, renderer, spriteId, WHITE);
+
+    anim_init(&enemy->animator, &ENEMY_FLY_CLIP);
+    enemy->base.sprite.spriteId = anim_current_sprite(&enemy->animator, spriteId);
+
     entity_update_visuals(&enemy->base);
 
     enemy->hp = hp;
@@ -21,10 +25,12 @@ void enemy_spawn(Enemy* enemy, Vector2 position, float speed, float hp, Renderer
 void enemy_update(Enemy* enemy, float dt){
     if(!enemy) return;
     enemy->base.position.y += enemy->base.speed*dt;
+    anim_update(&enemy->animator, dt);
 }
 
 void enemy_draw(Enemy* enemy, Color color){
     if (!enemy) return;
+    enemy->base.sprite.spriteId = anim_current_sprite(&enemy->animator, enemy->base.sprite.spriteId);
     enemy->base.sprite.tint = color;
     entity_update_visuals(&enemy->base);
     entity_draw(&enemy->base);

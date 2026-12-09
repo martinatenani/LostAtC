@@ -15,7 +15,22 @@ typedef struct player{
     float current_fuel;
     float fuel_burn_rate;
     bool isAlive;
+    Animator animator;
 }Player;
+
+static const SpriteId PLAYER_IDLE_FRAMES[] = {
+    SPRITE_PLAYER_0,
+    SPRITE_PLAYER_1,
+    SPRITE_PLAYER_2,
+    //add more sprites
+};
+
+static const AnimationClip PLAYER_IDLE_CLIP = {
+    .frames = PLAYER_IDLE_FRAMES,
+    .frameCount = sizeof(PLAYER_IDLE_FRAMES) / sizeof(PLAYER_IDLE_FRAMES[0]),
+    .frameDuration = 0.10f,
+    .loop = true
+};
 
 /// @brief Spawn a player
 /// @param player 

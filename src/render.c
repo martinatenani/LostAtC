@@ -1,9 +1,6 @@
 #include "render.h"
 #include <stdio.h>
 
-/// @brief Initialize the renderer with an atlas.
-/// @param renderer 
-/// @param atlasPath 
 void renderer_init(Renderer* renderer, const char* atlasPath){
     renderer->atlas = LoadTexture(atlasPath);
 
@@ -19,7 +16,11 @@ void renderer_init(Renderer* renderer, const char* atlasPath){
     renderer->frames[SPRITE_BULLET] = atlas_cell_rect(renderer->atlas, 1, 5, 1, 1, cols, rows, pad);
     */
 
-    renderer->frames[SPRITE_PLAYER] = (Rectangle){  0.0f, 395.0f, 66.0f, 66.0f };
+    //player animations
+    renderer->frames[SPRITE_PLAYER_0] = (Rectangle){  0.0f, 395.0f, 66.0f, 66.0f };
+    renderer->frames[SPRITE_PLAYER_1] = (Rectangle){  66.0f, 395.0f, 66.0f, 66.0f };
+    renderer->frames[SPRITE_PLAYER_2] = (Rectangle){  132.0f, 395.0f, 66.0f, 66.0f };
+
     renderer->frames[SPRITE_ENEMY]  = (Rectangle){  0.0f, 100.0f, 33.0f, 33.0f };
     renderer->frames[SPRITE_BULLET] = (Rectangle){ 34.0f, 170.0f, 28.0f, 28.0f };
     renderer->frames[SPRITE_SEA_BG] = (Rectangle){ 265.0f, 368.0f, 28.0f, 28.0f };
@@ -70,4 +71,51 @@ static Rectangle atlas_cell_rect(Texture2D atlas, int col, int row, int span_col
         .width = ((float)span_cols*cell_w) - (pad*2.0f),
         .height = ((float)span_rows*cell_h) - (pad*2.0f)
     };
+}
+
+void anim_init(Animator* anim, const AnimationClip* clip){
+    if(anim==NULL) return;
+    anim->clip = clip;
+    anim->timer = 0.0f;
+    anim->currentFrame = 0;
+    anim->finished = false;
+}
+
+void anim_set_clip(Animator* anim, const AnimationClip* clip, bool resetIfSame){
+    if(anim == NULL) return;
+    if(!resetIfSame && anim->clip == clip) return;
+    anim_init(anim,clip);
+}
+
+void anim_update(Animator* anim, float dt){
+    if(
+        anim == NULL || 
+        anim->clip == NULL || 
+        anim->clip->frameCount <= 1 || 
+        anim->finished) return;
+
+    anim->timer += dt;
+    while(anim->timer >= anim->clip->frameDuration){
+        anim->timer -= anim->clip->frameDuration;
+        anim->currentFrame++;
+
+        if(anim->currentFrame >= anim->clip->frameCount){
+            if(anim->clip->loop){
+                anim->currentFrame = 0;
+            }else{
+                anim->currentFrame = anim->clip->frameCount - 1;
+                anim->finished = true;
+                break;
+            }
+        }
+    }
+}
+
+SpriteId anim_current_sprite(const Animator* anim, SpriteId fallback){
+if (
+    anim == NULL || 
+    anim->clip == NULL || 
+    anim->clip->frameCount <= 0) return fallback;
+
+    return anim->clip->frames[anim->currentFrame];
 }

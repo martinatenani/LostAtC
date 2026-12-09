@@ -36,7 +36,7 @@ int main(int argc, char** argv){
     pool_init(&island_pool, POOL_MAX_SLOTS, sizeof(Island));
 
     Player player;
-    player_spawn(&player, (Vector2){screenWidth*0.5, screenHeight*0.5}, 3, &renderer, SPRITE_PLAYER);
+    player_spawn(&player, (Vector2){screenWidth*0.5, screenHeight*0.5}, 3, &renderer, SPRITE_PLAYER_0);
 
     //Bullets
     StaticPool bullet_pool;
