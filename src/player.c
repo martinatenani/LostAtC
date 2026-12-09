@@ -20,11 +20,16 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
 
     player->fire_interval = 0.03f;
     player->fire_cd = 0.0f;
+    
     player->lives = lives;
     player->score = 0;
-    player->max_fuel = 100.0f;
+    
+    player->max_fuel = 300.0f;
     player->current_fuel = player->max_fuel;
     player->fuel_burn_rate = 5.0f;
+
+    player->invulnerable_duration = 1.2f;
+    player->invulnerable_timer = 0.0f;
 
     player->isAlive = true;
 }
@@ -33,10 +38,19 @@ void player_update(Player* player, Controls* controls, float dt) {
     if (!player) return;
     if(!player->isAlive) return; //do not update the player if we are dead
 
+    //count fire cooldowns
     if (player->fire_cd > 0.0f) {
         player->fire_cd -= dt;
         if (player->fire_cd < 0.0f) {
             player->fire_cd = 0.0f;
+        }
+    }
+
+    //count invulnerability timer
+    if(player->invulnerable_timer > 0.0f){
+        player->invulnerable_timer -= dt;
+        if(player->invulnerable_timer < 0.0f){
+            player->invulnerable_timer = 0.0f;
         }
     }
 
@@ -53,7 +67,7 @@ void player_update(Player* player, Controls* controls, float dt) {
     player->base.sprite.spriteId = anim_current_sprite(&player->animator, player->base.sprite.spriteId);
 
     //fuel update
-    printf("Fuel is: %.1f\n", player->current_fuel);
+    //printf("Fuel is: %.1f\n", player->current_fuel);
     if (player->current_fuel > 0.0f) {
         player->current_fuel -= player->fuel_burn_rate * dt;
         if (player->current_fuel < 0.0f) {
@@ -64,8 +78,17 @@ void player_update(Player* player, Controls* controls, float dt) {
 
 void player_draw(Player* player, Color color) {
     if (!player) return;
+
+    Color playerDrawColor = color;
+    if(player_is_invulnerable(player)){
+        int blink = (int)(player->invulnerable_timer * 10.0f);
+        if(blink%2 == 0){
+            playerDrawColor = Fade(color, 0.30f);
+        }
+    }
+
     player->base.sprite.spriteId = anim_current_sprite(&player->animator, player->base.sprite.spriteId);
-    player->base.sprite.tint = color;
+    player->base.sprite.tint = playerDrawColor;
     entity_update_visuals(&player->base);
     entity_draw(&player->base);
 }
@@ -87,4 +110,23 @@ Vector2 player_muzzle_pos(const Player *player){
         player->base.position.x,
         player->base.position.y - player->base.size.y * 0.5f - 8.0f
     };
+}
+
+bool player_is_invulnerable(const Player* player){
+    return player != NULL && player->invulnerable_timer>0.0f;
+}
+
+void player_take_dmg(Player* player, float dmg){
+    if(player == NULL || !player->isAlive || player_is_invulnerable(player)) return;
+
+    printf("Player took damage!");
+
+    if(player->lives <= dmg){
+        player->lives = 0;
+        player->isAlive = false;
+    }else{
+        player->lives -= dmg;
+        player->invulnerable_timer = player->invulnerable_duration;
+    }
+
 }

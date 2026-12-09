@@ -9,11 +9,17 @@ typedef struct player{
     //these could be moved into stats for this player
     size_t lives;
     size_t score;
+    
     float fire_cd;
     float fire_interval;
+
     float max_fuel;
     float current_fuel;
     float fuel_burn_rate;
+    
+    float invulnerable_timer;
+    float invulnerable_duration;
+    
     bool isAlive;
     Animator animator;
 }Player;
@@ -61,6 +67,9 @@ void player_on_shoot(Player *player);
 /// @brief Set the position of the muzzle
 /// @param player 
 /// @return 
-Vector2 player_muzzle_pos(const Player *player);
+Vector2 player_muzzle_pos(const Player* player);
 
+bool player_is_invulnerable(const Player* player);
+
+void player_take_dmg(Player* player, float dmg);
 #endif //PLAYER_H

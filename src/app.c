@@ -160,13 +160,10 @@ int main(int argc, char** argv){
 
                 if (bullet->from_enemy) {
                     if (player.isAlive && entity_collides(&bullet->base, &player.base)) {
-                        player.lives -= 1;
-                        bullet_start_explosion(bullet);
-                        //pool_release(&bullet_pool, bullet_i);
-
-                        if (player.lives <= 0) {
-                            player.isAlive = false;
+                       if (!player_is_invulnerable(&player)) {
+                            player_take_dmg(&player, bullet->damage);
                         }
+                        bullet_start_explosion(bullet);
                     }
                     continue;
                 }
@@ -236,15 +233,6 @@ int main(int argc, char** argv){
                 if (enemy->hp <= 0.0f || check_out_of_bounds_enemy(enemy)) {
                     pool_release(&enemy_pool, enemy_i);
                     continue;
-                }
-
-                if (player.isAlive && entity_collides(&enemy->base, &player.base)) {
-                    player.lives -= 1;
-                    pool_release(&enemy_pool, enemy_i);
-
-                    if (player.lives <= 0) {
-                        player.isAlive = false;
-                    }
                 }
             }
         
