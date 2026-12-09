@@ -10,6 +10,7 @@
 #include "UI.h"
 #include "bg.h"
 #include "island.h"
+#include "refuel.h"
 
 #include <stdio.h>
 
@@ -46,9 +47,15 @@ int main(int argc, char** argv){
     StaticPool enemy_pool;
     pool_init(&enemy_pool, POOL_MAX_SLOTS, sizeof(Enemy));
 
+    //Refueling beads
+    Refuel refuel = {0};
+    refuel.refuel_spawn_timer = 0.0f;
+    refuel.refuel_spawn_interval = 6.0f;
+
     //UI
     Hud hud;
     ui_init(&hud, &rendererUI, &player, SPRITE_HUD, 12, 20);
+
 
     //Timers
     float spawn_timer = 0.0f;
@@ -235,9 +242,30 @@ int main(int argc, char** argv){
                     continue;
                 }
             }
+
+            //Occasionally spawn a refueling bead
+            if (!refuel.active) {
+                refuel.refuel_spawn_timer += fixed_dt;
+                if ( refuel.refuel_spawn_timer >= refuel.refuel_spawn_interval) {
+                    refuel.refuel_spawn_timer = 0.0f;
+
+                    float margin = 32.0f;
+                    float x = (float)GetRandomValue((int)margin, screenWidth - (int)margin);
+                    refuel_spawn(&refuel, (Vector2){ x, -20.0f }, sea_bg.scroll_speed, 25.0f, &renderer, SPRITE_BULLET);
+                }
+            } else {
+                refuel_update(&refuel, fixed_dt);
+
+                if (check_out_of_bounds_refuel(&refuel)) {
+                    refuel.active = false;
+                } else if (player.isAlive && entity_collides(&refuel.base, &player.base)) {
+                    player_add_fuel(&player, refuel.value);
+                    refuel.active = false;
+                }
+            }//refuel bead spawn
         
             accumulator -= fixed_dt;
-        }
+        } //FIXED UPDATE
         //Update the UI stats
         ui_update(&hud, player.score, player.lives);
     //---------------------------------------------------------
@@ -273,6 +301,11 @@ int main(int argc, char** argv){
             if (bullet == NULL) continue;
 
             bullet_draw(bullet, WHITE);
+        }
+
+        //Draw the refuel bead
+        if (refuel.active) {
+            refuel_draw(&refuel, GREEN);
         }
        
         //Draw the UI

@@ -55,7 +55,7 @@ void ui_draw(const Hud *hud, Renderer* atlasRenderer, int screen_w, int screen_h
     int fuel_bar_w = 120;
     int fuel_bar_h = 10;
 
-    DrawText(TextFormat("%06d", hud->score), score_x, score_y, font_size, DARKGRAY);
+    DrawText(TextFormat("%06d", hud->score), score_x, score_y, font_size, YELLOW);
 
     RenderObject lives_icon = {
             .position = (Vector2){0.0f, 0.0f},
@@ -74,7 +74,7 @@ void ui_draw(const Hud *hud, Renderer* atlasRenderer, int screen_w, int screen_h
     float ratio = (hud->player->current_fuel > 0.0f) ? (hud->player->current_fuel / hud->player->max_fuel) : 0.0f;
     if (ratio < 0.0f) ratio = 0.0f;
     if (ratio > 1.0f) ratio = 1.0f;
-    DrawRectangle(fuel_bar_x, fuel_bar_y, (int)((float)fuel_bar_w * ratio), fuel_bar_h, GREEN);
+    DrawRectangle(fuel_bar_x, fuel_bar_y, (int)((float)fuel_bar_w * ratio), fuel_bar_h, YELLOW);
 
     //GAME OVER
     if (hud->game_over) {

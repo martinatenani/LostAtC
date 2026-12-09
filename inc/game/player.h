@@ -72,4 +72,7 @@ Vector2 player_muzzle_pos(const Player* player);
 bool player_is_invulnerable(const Player* player);
 
 void player_take_dmg(Player* player, float dmg);
+
+void player_add_fuel(Player* player, float amount);
+
 #endif //PLAYER_H

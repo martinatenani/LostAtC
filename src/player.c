@@ -130,3 +130,12 @@ void player_take_dmg(Player* player, float dmg){
     }
 
 }
+
+void player_add_fuel(Player* player, float amount) {
+    if (!player || !player->isAlive || amount <= 0.0f) return;
+
+    player->current_fuel += amount;
+    if (player->current_fuel > player->max_fuel) {
+        player->current_fuel = player->max_fuel;
+    }
+}
