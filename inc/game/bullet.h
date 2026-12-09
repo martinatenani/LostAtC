@@ -7,6 +7,8 @@
 typedef struct bullet{
     Entity base;
     float damage;
+    Vector2 velocity;
+    bool from_enemy;
 }Bullet;
 
 //TODO: these could be moved inside entity i think, making them generic.

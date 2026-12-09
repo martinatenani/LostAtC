@@ -29,5 +29,8 @@ void bullet_draw(Bullet* bullet, Color color){
 
 bool check_out_of_bounds_bullet(Bullet* bullet){
    if (!bullet) return true;
-   return(entity_out_bounds(&bullet->base, screenWidth, screenHeight, BOUNDS_TOP));
+    return(
+        entity_out_bounds(&bullet->base, screenWidth, screenHeight, BOUNDS_BOTTOM) || 
+        entity_out_bounds(&bullet->base, screenWidth, screenHeight, BOUNDS_TOP)
+    );
 }

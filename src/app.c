@@ -105,7 +105,6 @@ int main(int argc, char** argv){
             }
 
             //updating the player
-
             if(player.isAlive){
                 player_update(&player, &controls, fixed_dt);
 
@@ -139,52 +138,84 @@ int main(int argc, char** argv){
                         player_on_shoot(&player);
                     }
                 }
+            }
 
-                //Update active bullets + check for collisions
-                for(size_t bullet_i = 0; bullet_i < bullet_pool.capacity; ++bullet_i){
-                    Bullet* bullet = (Bullet*)pool_get(&bullet_pool, bullet_i);
-                    if(bullet == NULL) continue;
+            //Update active bullets + check for collisions
+            for (size_t bullet_i = 0; bullet_i < bullet_pool.capacity; ++bullet_i) {
+                Bullet* bullet = (Bullet*)pool_get(&bullet_pool, bullet_i);
+                if (bullet == NULL) continue;
 
-                    bullet_update(bullet,fixed_dt);
+                bullet_update(bullet, fixed_dt);
 
-                    if(check_out_of_bounds_bullet(bullet)){
+                if (check_out_of_bounds_bullet(bullet)) {
+                    pool_release(&bullet_pool, bullet_i);
+                    continue;
+                }
+
+                if (bullet->from_enemy) {
+                    if (player.isAlive && entity_collides(&bullet->base, &player.base)) {
+                        player.lives -= 1;
                         pool_release(&bullet_pool, bullet_i);
-                    }
 
-                    //register an hit on the enemy
-                    for(size_t enemy_i = 0; enemy_i < enemy_pool.capacity; ++enemy_i){
-                        Enemy* enemy = (Enemy*)pool_get(&enemy_pool, enemy_i);
-                        if(enemy == NULL) continue;
-                        
-                        if(entity_collides(&bullet->base, &enemy->base)){
-                            enemy->hp -= bullet->damage;
-                            player.score += enemy->value;
-                            pool_release(&bullet_pool, bullet_i);
+                        if (player.lives <= 0) {
+                            player.isAlive = false;
                         }
                     }
+                    continue;
                 }
+
+                // Player bullet vs. enemies
+                bool hit = false;
+                for (size_t enemy_i = 0; enemy_i < enemy_pool.capacity; ++enemy_i) {
+                    Enemy* enemy = (Enemy*)pool_get(&enemy_pool, enemy_i);
+                    if (enemy == NULL) continue;
+
+                    if (entity_collides(&bullet->base, &enemy->base)) {
+                        enemy->hp -= bullet->damage;
+                        player.score += enemy->value;
+                        pool_release(&bullet_pool, bullet_i);
+                        hit = true;
+                        break;
+                    }
+                }
+                if (hit) continue;
             }
 
             //Update the enemies that are active in the pool (be them active or deactivate them)
-            for(size_t enemy_i = 0; enemy_i < enemy_pool.capacity; ++enemy_i){
+            for (size_t enemy_i = 0; enemy_i < enemy_pool.capacity; ++enemy_i) {
                 Enemy* enemy = (Enemy*)pool_get(&enemy_pool, enemy_i);
-                if(enemy == NULL) continue;
+                if (enemy == NULL) continue;
 
-                enemy_update(enemy,fixed_dt);
+                enemy_update(enemy, fixed_dt);
 
-                if(enemy->hp <= 0.0f || check_out_of_bounds_enemy(enemy)){
-                    pool_release(&enemy_pool, enemy_i);
+                //shoot bullets as enemy
+                enemy->shoot_timer += fixed_dt;
+                if (player.isAlive &&
+                    enemy->base.position.y > 0.0f &&
+                    enemy->base.position.y < screenHeight - 20.0f &&
+                    enemy->shoot_timer >= enemy->shoot_interval) {
+                    enemy->shoot_timer = 0.0f;
+
+                    size_t bullet_index_pool = 0;
+                    Bullet* enemy_bullet = (Bullet*)pool_acquire(&bullet_pool, &bullet_index_pool);
+                    if (enemy_bullet != NULL) {
+                        Vector2 muzzle = { enemy->base.position.x, enemy->base.position.y + 12.0f };
+                        bullet_spawn(enemy_bullet, muzzle, -300.0f, 1.0f, &renderer, SPRITE_BULLET);
+                        enemy_bullet->from_enemy = true;
+                    }
                 }
 
-                if(player.isAlive){
-                    //NOTE: this can be moved inside the player to calla specific function.
-                    //Check collisions between enemy and player
-                    if (entity_collides(&enemy->base, &player.base)) {
-                            player.lives -= 1;
-                            pool_release(&enemy_pool, enemy_i);
+                if (enemy->hp <= 0.0f || check_out_of_bounds_enemy(enemy)) {
+                    pool_release(&enemy_pool, enemy_i);
+                    continue;
+                }
 
-                            if(player.lives <= 0)
-                                player.isAlive = false;
+                if (player.isAlive && entity_collides(&enemy->base, &player.base)) {
+                    player.lives -= 1;
+                    pool_release(&enemy_pool, enemy_i);
+
+                    if (player.lives <= 0) {
+                        player.isAlive = false;
                     }
                 }
             }

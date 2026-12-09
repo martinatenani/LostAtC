@@ -14,6 +14,8 @@ void enemy_spawn(Enemy* enemy, Vector2 position, float speed, float hp, Renderer
 
     enemy->hp = hp;
     enemy->value = 10;
+    enemy->shoot_interval = 0.3f;
+    enemy->shoot_timer = 0.0f;
 }
 
 void enemy_update(Enemy* enemy, float dt){
