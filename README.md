@@ -12,7 +12,7 @@ In **LostAtC**, you pilot a small plane over the open sea, taking down enemy air
 The project main goal is to explore the fundamentals of C programming with Raylib through the development of a simple game.
 
 ## How to Play
-Download the release folder and run the .exe.
+Download the LostAtC_1945.zip, unzip it an run the .exe file.
 
 ## Learning Goals
 
