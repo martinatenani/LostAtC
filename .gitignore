@@ -3,12 +3,9 @@ build/
 cmake-build-*/
 
 #Compiled binaries
-*.exe
-*.dll
 *.o
 *.obj
 *.a
-*.lib
 *.so
 *.dylib
 
@@ -26,3 +23,5 @@ compile_commands.json
 # OS Stuff
 .DS_Store
 Thumbs.db
+
+pdf

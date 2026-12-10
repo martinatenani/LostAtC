@@ -47,9 +47,37 @@ target_link_libraries(LostAtC PRIVATE
     winmm
 )
 
+target_link_options(LostAtC PRIVATE
+    -static-libgcc
+)
+
 file(GLOB RAYLIB_DLLS
     "${RAYLIB_LIBRARY_DIR}/*.dll"
 )
+
+set(RELEASE_DIR "${CMAKE_SOURCE_DIR}/release")
+
+add_custom_command(TARGET LostAtC POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${RELEASE_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE:LostAtC>"
+        "${RELEASE_DIR}"
+)
+
+foreach(DLL ${RAYLIB_DLLS})
+    add_custom_command(TARGET LostAtC POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${DLL}"
+            "${RELEASE_DIR}"
+    )
+endforeach()
+
+add_custom_command(TARGET LostAtC POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/assets"
+        "${RELEASE_DIR}/assets"
+)
+
 
 foreach(DLL ${RAYLIB_DLLS})
     add_custom_command(TARGET LostAtC POST_BUILD
@@ -58,3 +86,9 @@ foreach(DLL ${RAYLIB_DLLS})
         "$<TARGET_FILE_DIR:LostAtC>"
     )
 endforeach()
+
+add_custom_command(TARGET LostAtC POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_SOURCE_DIR}/assets"
+    "$<TARGET_FILE_DIR:LostAtC>/assets"
+)
