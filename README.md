@@ -1,5 +1,3 @@
-
-
 # LostAtC
 
 A small 2D game made entirely in **C**, developed during my third year at AIV. This is a hands-on exercise in learning the fundamentals of the language and its ecosystem.
@@ -36,3 +34,6 @@ This project served me as a practical introduction to:
 Work in progress.
 LostAtC is an ongoing learning project. Features and implementation details may evolve as I progress through the course and explore more of C's and Raylib's capabilities.
 
+
+## Video Demo
+https://github.com/user-attachments/assets/543f5f4c-4437-4813-ad6a-a6fd6af37d22
