@@ -32,13 +32,8 @@ int main(int argc, char** argv){
     renderer_init(&rendererUI, "assets\\HUD.png");
 
     Audio audio = {0};
-    audio_init(&audio);
-    audio_load_sound(&audio, SOUND_SHOOT, "assets/shoot1.mp3");
-    audio_load_sound(&audio, SOUND_EXPLODE, "assets/explode.wav");
-    audio_load_sound(&audio, SOUND_REFUEL, "assets/up.mp3");
-    audio_load_sound(&audio, SOUND_PLAYER_HIT, "assets/hit.wav");
-    audio_load_music(&audio, MUSIC_GAMEPLAY, "assets/bgm.mp3", true);
-    audio_play_music(&audio, MUSIC_GAMEPLAY);
+    audio_init(&audio, "assets");
+    audio_playMusic(&audio, MUSIC_GAMEPLAY);
 
     ScrollBg sea_bg = {0};
     bg_init(&sea_bg, SPRITE_SEA_BG, 64.0f, 64.0f, 90.0f); // 90 px/s downward
@@ -124,7 +119,7 @@ int main(int argc, char** argv){
             }
 
             //updating the player
-            player_update(&player, &controls, fixed_dt);
+            player_update(&player, &controls, &audio, fixed_dt);
 
             //spawn enemies on a timer
             spawn_timer += fixed_dt;
@@ -268,7 +263,7 @@ int main(int argc, char** argv){
                 if (check_out_of_bounds_refuel(&refuel)) {
                     refuel.active = false;
                 } else if (player.isAlive && entity_collides(&refuel.base, &player.base)) {
-                    player_add_fuel(&player, refuel.value);
+                    player_add_fuel(&player, &audio, refuel.value);
                     refuel.active = false;
                 }
             }//refuel bead spawn

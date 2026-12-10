@@ -3,11 +3,35 @@
 #include "audio.h"
 #include <stdio.h>
 
+static const SoundId PLAYER_SHOOT_SOUNDS[] = { SOUND_SHOOT };
+static const SoundId PLAYER_FUEL_SOUNDS[] = { SOUND_REFUEL };
+static const SoundId PLAYER_ENGINE_SOUNDS[] = { SOUND_ENGINE };
+
 static const AudioClip PLAYER_SHOOT_CLIP = {
-    .soundId = SOUND_SHOOT,
+    .sounds = PLAYER_SHOOT_SOUNDS,
+    .soundCount = 1,
+    .interval = 0.08f,
     .pitchMin = 0.96f,
     .pitchMax = 1.04f,
-    .cooldown = 0.08f
+    .loop = true
+};
+
+static const AudioClip PLAYER_FUEL_CLIP = {
+    .sounds = PLAYER_FUEL_SOUNDS,
+    .soundCount = 1,
+    .interval = 0.08f,
+    .pitchMin = 0.96f,
+    .pitchMax = 1.04f,
+    .loop = true
+};
+
+static const AudioClip PLAYER_ENGINE_CLIP = {
+    .sounds = PLAYER_ENGINE_SOUNDS,
+    .soundCount = 1,
+    .interval = 0.08f,
+    .pitchMin = 0.96f,
+    .pitchMax = 1.04f,
+    .loop = true
 };
 
 void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* renderer, SpriteId spriteId) {
@@ -24,7 +48,9 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
     anim_init(&player->animator, &PLAYER_IDLE_CLIP);
     player->base.sprite.spriteId = anim_current_sprite(&player->animator, spriteId);
 
-    emitter_init(&player->shoot_emitter, &PLAYER_SHOOT_CLIP);
+    audio_clip_init(&player->shoot_audio, &PLAYER_SHOOT_CLIP);
+    audio_clip_init(&player->gain_fuel_audio, &PLAYER_FUEL_CLIP);
+    audio_clip_init(&player->engine_audio, &PLAYER_ENGINE_CLIP);
 
     entity_update_visuals(&player->base);
 
@@ -44,7 +70,7 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
     player->isAlive = true;
 }
 
-void player_update(Player* player, Controls* controls, float dt) {
+void player_update(Player* player, Controls* controls, Audio* audio, float dt) {
     if (!player) return;
     if(!player->isAlive) return; //do not update the player if we are dead
 
@@ -69,8 +95,14 @@ void player_update(Player* player, Controls* controls, float dt) {
     }
 
     anim_update(&player->animator, dt);
-    emitter_update(&player->shoot_emitter,dt);
+    audio_clip_update(&player->shoot_audio, dt);
+    audio_clip_update(&player->gain_fuel_audio, dt);
+    audio_clip_update(&player->engine_audio, dt);
 
+    if (audio && player_has_fuel(player)) {
+        audio_clip_trigger(&player->engine_audio, audio);
+    }
+    
     // Keep sprite transform synced with entity base
     player->base.sprite.position = player->base.position;
     player->base.sprite.size = player->base.size;
@@ -124,7 +156,7 @@ bool player_can_shoot(const Player *player, const Controls *controls){
 void player_on_shoot(Player *player, Audio* audio){
     if (!player) return;
     player->fire_cd = player->fire_interval;
-    emitter_trigger(&player->shoot_emitter, audio);
+    audio_clip_trigger(&player->shoot_audio, audio);
 }
 
 Vector2 player_muzzle_pos(const Player *player){
@@ -154,13 +186,15 @@ void player_take_dmg(Player* player, float dmg){
 
 }
 
-void player_add_fuel(Player* player, float amount) {
+void player_add_fuel(Player* player, Audio* audio,float amount) {
     if (!player || !player->isAlive || amount <= 0.0f) return;
 
     player->current_fuel += amount;
     if (player->current_fuel > player->max_fuel) {
         player->current_fuel = player->max_fuel;
     }
+
+    audio_clip_trigger(&player->gain_fuel_audio, audio);
 }
 
 bool player_has_fuel(const Player* player) {

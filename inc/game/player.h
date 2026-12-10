@@ -23,7 +23,9 @@ typedef struct player{
     
     bool isAlive;
     Animator animator;
-    SoundEmitter shoot_emitter;
+    AudioPlayer shoot_audio;
+    AudioPlayer gain_fuel_audio;
+    AudioPlayer engine_audio;
 }Player;
 
 static const SpriteId PLAYER_IDLE_FRAMES[] = {
@@ -49,7 +51,7 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
 /// @brief Update the player
 /// @param player 
 /// @param dt 
-void player_update(Player* player, Controls* controls, float dt);
+void player_update(Player* player, Controls* controls, Audio* audio, float dt);
 
 /// @brief Draw the player
 /// @param player 
@@ -75,7 +77,7 @@ bool player_is_invulnerable(const Player* player);
 
 void player_take_dmg(Player* player, float dmg);
 
-void player_add_fuel(Player* player, float amount);
+void player_add_fuel(Player* player, Audio* audio, float amount);
 
 bool player_has_fuel(const Player* player);
 

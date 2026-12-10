@@ -2,7 +2,6 @@
 #define AUDIO_H
 
 #include "raylib.h"
-#include <stdlib.h>
 #include <stdbool.h>
 
 typedef enum {
@@ -10,15 +9,9 @@ typedef enum {
     SOUND_EXPLODE,
     SOUND_REFUEL,
     SOUND_PLAYER_HIT,
+    SOUND_ENGINE,
     SOUND_COUNT
 } SoundId;
-
-typedef struct audio_clip {
-    SoundId soundId;
-    float pitchMin;
-    float pitchMax;
-    float cooldown;
-} AudioClip;
 
 typedef enum {
     MUSIC_NONE = -1,
@@ -26,45 +19,44 @@ typedef enum {
     MUSIC_COUNT
 } MusicId;
 
-typedef struct sound_object {
+typedef struct audio_object {
     SoundId soundId;
     float pitch;
     float volume;
-} SoundObject;
-
-typedef struct sound_emitter {
-    const AudioClip* clip;
-    float timer;
-    float cooldown;
-} SoundEmitter;
+} AudioObject;
 
 typedef struct audio {
     Sound sounds[SOUND_COUNT];
-    bool loaded[SOUND_COUNT];
-
     Music tracks[MUSIC_COUNT];
-    bool trackLoaded[MUSIC_COUNT];
-    MusicId activeTrack;
-
-    float masterVolume;
-    float sfxVolume;
-    float musicVolume;
-    bool ready;
+    MusicId currentTrack;
 } Audio;
 
-void audio_init(Audio* audio);
+typedef struct audio_clip {
+    const SoundId* sounds;
+    int soundCount;
+    float interval;
+    float pitchMin;
+    float pitchMax;
+    bool loop;
+} AudioClip;
+
+typedef struct audio_player {
+    const AudioClip* clip;
+    float timer;
+    int currentIndex;
+    bool finished;
+    bool triggerReady;
+} AudioPlayer;
+
+void audio_init(Audio* audio, const char* baseDir);
 void audio_shutdown(Audio* audio);
 void audio_update(Audio* audio);
+void audio_playObject(const Audio* audio, const AudioObject* obj);
+void audio_playMusic(Audio* audio, MusicId id);
 
-void audio_load_sound(Audio* audio, SoundId id, const char* path);
-void audio_playObject(const Audio* audio, const SoundObject* obj);
-void audio_play_sound(const Audio* audio, SoundId id);
+void audio_clip_init(AudioPlayer* player, const AudioClip* clip);
+void audio_clip_set(AudioPlayer* player, const AudioClip* clip, bool resetIfSame);
+void audio_clip_update(AudioPlayer* player, float dt);
+void audio_clip_trigger(AudioPlayer* player, const Audio* audio);
 
-void audio_load_music(Audio* audio, MusicId id, const char* path, bool loop);
-void audio_play_music(Audio* audio, MusicId id);
-
-void emitter_init(SoundEmitter* emitter, const AudioClip* clip);
-void emitter_update(SoundEmitter* emitter, float dt);
-void emitter_trigger(SoundEmitter* emitter, const Audio* audio);
-
-#endif //AUDIO_H
+#endif
