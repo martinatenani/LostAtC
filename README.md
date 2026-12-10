@@ -11,6 +11,9 @@ A small 2D game made entirely in **C**, developed during my third year at AIV. T
 In **LostAtC**, you pilot a small plane over the open sea, taking down enemy aircraft while trying to survive.
 The project main goal is to explore the fundamentals of C programming with Raylib through the development of a simple game.
 
+## How to Play
+Download the release folder and run the .exe.
+
 ## Learning Goals
 
 This project served me as a practical introduction to:
@@ -32,3 +35,4 @@ This project served me as a practical introduction to:
 
 Work in progress.
 LostAtC is an ongoing learning project. Features and implementation details may evolve as I progress through the course and explore more of C's and Raylib's capabilities.
+
