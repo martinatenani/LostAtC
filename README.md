@@ -1,6 +1,10 @@
+
+
 # LostAtC
 
 A small 2D game made entirely in **C**, developed during my third year at AIV. This is a hands-on exercise in learning the fundamentals of the language and its ecosystem.
+
+<img width="800" height="450" alt="1945-ezgif com-video-to-gif-converter" src="https://github.com/user-attachments/assets/b8f884b1-a9af-4cbe-82b8-ae138ae5f853" />
 
 ## About
 
