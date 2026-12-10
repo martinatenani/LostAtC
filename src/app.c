@@ -11,6 +11,7 @@
 #include "bg.h"
 #include "island.h"
 #include "refuel.h"
+#include "audio.h"
 
 #include <stdio.h>
 
@@ -29,6 +30,15 @@ int main(int argc, char** argv){
 
     Renderer rendererUI = {0};
     renderer_init(&rendererUI, "assets\\HUD.png");
+
+    Audio audio = {0};
+    audio_init(&audio);
+    audio_load_sound(&audio, SOUND_SHOOT, "assets/shoot1.mp3");
+    audio_load_sound(&audio, SOUND_EXPLODE, "assets/explode.wav");
+    audio_load_sound(&audio, SOUND_REFUEL, "assets/up.mp3");
+    audio_load_sound(&audio, SOUND_PLAYER_HIT, "assets/hit.wav");
+    audio_load_music(&audio, MUSIC_GAMEPLAY, "assets/bgm.mp3", true);
+    audio_play_music(&audio, MUSIC_GAMEPLAY);
 
     ScrollBg sea_bg = {0};
     bg_init(&sea_bg, SPRITE_SEA_BG, 64.0f, 64.0f, 90.0f); // 90 px/s downward
@@ -78,6 +88,8 @@ int main(int argc, char** argv){
             frame_dt = max_frame_dt;
         }
         accumulator += frame_dt;
+
+        audio_update(&audio);
 
         //FIXED-UPDATE THINGS
         while(accumulator >= fixed_dt){
@@ -141,7 +153,7 @@ int main(int argc, char** argv){
                     float speed = 300.0f;
                     float dmg = 1.0f;
                     bullet_spawn(bullet, player_muzzle_pos(&player), speed, dmg, &renderer, SPRITE_BULLET);
-                    player_on_shoot(&player);
+                    player_on_shoot(&player,&audio);
                 }
             }
 
@@ -324,6 +336,7 @@ int main(int argc, char** argv){
     pool_destroy(&island_pool);
     renderer_shutdown(&renderer);
     renderer_shutdown(&rendererUI);
+    audio_shutdown(&audio);
     CloseWindow();
     //---------------------------------------------------------------------
 

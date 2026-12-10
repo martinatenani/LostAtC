@@ -19,6 +19,7 @@ add_executable(LostAtC
     src/bg.c
     src/island.c
     src/refuel.c
+    src/audio.c
 )
 
 #add_library()

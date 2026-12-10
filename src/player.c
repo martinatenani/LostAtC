@@ -1,6 +1,14 @@
 #include "player.h"
 #include "const.h"
+#include "audio.h"
 #include <stdio.h>
+
+static const AudioClip PLAYER_SHOOT_CLIP = {
+    .soundId = SOUND_SHOOT,
+    .pitchMin = 0.96f,
+    .pitchMax = 1.04f,
+    .cooldown = 0.08f
+};
 
 void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* renderer, SpriteId spriteId) {
     if (!player) return;
@@ -15,6 +23,8 @@ void player_spawn(Player* player, Vector2 position, size_t lives, Renderer* rend
     
     anim_init(&player->animator, &PLAYER_IDLE_CLIP);
     player->base.sprite.spriteId = anim_current_sprite(&player->animator, spriteId);
+
+    emitter_init(&player->shoot_emitter, &PLAYER_SHOOT_CLIP);
 
     entity_update_visuals(&player->base);
 
@@ -59,6 +69,7 @@ void player_update(Player* player, Controls* controls, float dt) {
     }
 
     anim_update(&player->animator, dt);
+    emitter_update(&player->shoot_emitter,dt);
 
     // Keep sprite transform synced with entity base
     player->base.sprite.position = player->base.position;
@@ -110,9 +121,10 @@ bool player_can_shoot(const Player *player, const Controls *controls){
     return controls->shootPressed && player->fire_cd <= 0.0f;
 }
 
-void player_on_shoot(Player *player){
+void player_on_shoot(Player *player, Audio* audio){
     if (!player) return;
     player->fire_cd = player->fire_interval;
+    emitter_trigger(&player->shoot_emitter, audio);
 }
 
 Vector2 player_muzzle_pos(const Player *player){

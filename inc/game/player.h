@@ -2,6 +2,7 @@
 #define PLAYER_H
 
 #include "entity.h"
+#include "audio.h"
 #include <stdlib.h>
 
 typedef struct player{
@@ -22,6 +23,7 @@ typedef struct player{
     
     bool isAlive;
     Animator animator;
+    SoundEmitter shoot_emitter;
 }Player;
 
 static const SpriteId PLAYER_IDLE_FRAMES[] = {
@@ -62,7 +64,7 @@ bool player_can_shoot(const Player *player, const Controls *controls);
 
 /// @brief What happens while shooting
 /// @param player 
-void player_on_shoot(Player *player);
+void player_on_shoot(Player *player, Audio* audio);
 
 /// @brief Set the position of the muzzle
 /// @param player 
